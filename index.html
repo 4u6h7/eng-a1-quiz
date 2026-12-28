@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>大学英语 A(I) · 闯关刷题</title>
+<style>
+
+:root{
+  --bg:#080c17; --bg2:#0f1730; --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.10);
+  --txt:#eaf0ff; --dim:#93a1c4; --accent:#4f8dfd; --ok:#34d399; --no:#fb7185; --gold:#fbbf24;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:radial-gradient(1200px 600px at 50% -10%,#1b2a55 0%,transparent 60%),
+             radial-gradient(800px 500px at 100% 100%,#1a1533 0%,transparent 55%),
+             var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  min-height:100%;
+  overflow-x:hidden;
+}
+#app{max-width:600px;margin:0 auto;padding:18px 16px 40px;position:relative}
+.screen{display:none;animation:fade .28s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- 首页 ---------- */
+.brand{text-align:center;margin:14px 0 6px}
+.brand h1{font-size:23px;margin:0 0 6px;letter-spacing:.5px;font-weight:800}
+.brand h1 span{background:linear-gradient(90deg,#6ea8ff,#a78bfa,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:0;color:var(--dim);font-size:12.5px;letter-spacing:.4px}
+.statbar{display:flex;gap:8px;margin:16px 0 14px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:19px;font-weight:800;letter-spacing:.5px}
+.stat i{display:block;font-style:normal;font-size:11px;color:var(--dim);margin-top:2px}
+.sec-title{font-size:12.5px;color:var(--dim);letter-spacing:1px;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
+
+.level{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;transition:.18s;position:relative;overflow:hidden}
+.level:active{transform:scale(.985)}
+.level.locked{opacity:.45;filter:saturate(.3)}
+.level .no{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;background:linear-gradient(135deg,#3b6fd4,#6d4fd4);box-shadow:0 6px 16px rgba(79,141,253,.28)}
+.level.done .no{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 6px 16px rgba(52,211,153,.25)}
+.level .info{flex:1;min-width:0}
+.level .info b{display:block;font-size:14.5px;margin-bottom:3px}
+.level .info small{color:var(--dim);font-size:11.5px}
+.level .stars{font-size:13px;letter-spacing:2px;color:#3a4568}
+.level .stars .on{color:var(--gold);text-shadow:0 0 10px rgba(251,191,36,.5)}
+.level .go{color:var(--dim);font-size:18px}
+
+.btn{display:block;width:100%;border:none;-webkit-appearance:none;appearance:none;opacity:1;filter:none;border-radius:14px;padding:15px;font-size:15.5px;font-weight:800;letter-spacing:.5px;color:#fff;background:linear-gradient(135deg,#5b95ff,#8a6bff);box-shadow:0 10px 24px rgba(79,141,253,.28);transition:.16s;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22);box-shadow:none;color:#eef3ff}
+.btn.small{padding:10px;font-size:13px;border-radius:12px}
+.btn.sticky{position:sticky;bottom:8px;z-index:9;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.drill{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:2px 0 12px}
+.drill button{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.21);border-radius:12px;padding:10px 4px;color:#f4f7ff;font-size:12.5px;font-family:inherit}
+.drill button:active{transform:scale(.98)}
+.modal{position:fixed;inset:0;background:rgba(6,10,20,.84);display:none;z-index:99;padding:22px;align-items:center;justify-content:center}
+.modal.on{display:flex}
+.modal .card{width:100%;max-width:420px;background:#141d33;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px}
+.modal textarea{width:100%;height:110px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:10px;color:#eef3ff;font-size:12px;padding:8px;font-family:inherit;word-break:break-all}
+
+/* ---------- 顶栏 ---------- */
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.hud .back{width:36px;height:36px;border-radius:11px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--dim);flex:0 0 36px}
+.hud .meta{flex:1;min-width:0}
+.hud .meta b{font-size:13.5px;display:block}
+.hud .meta small{font-size:11px;color:var(--dim)}
+.hud .hp{font-size:15px;letter-spacing:1px;white-space:nowrap}
+.hud .hp .dead{filter:grayscale(1);opacity:.35}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--gold)}
+
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4f8dfd,#a78bfa);transition:width .3s ease}
+
+/* ---------- 题卡 ---------- */
+.qcard{background:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.035));border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin-bottom:14px;position:relative;overflow:hidden}
+.qcard .tag{display:inline-block;font-size:10.5px;color:#9fb6e8;background:rgba(79,141,253,.16);border:1px solid rgba(79,141,253,.28);padding:3px 8px;border-radius:99px;margin-bottom:10px;letter-spacing:.6px}
+.qcard .qtext{font-size:16.5px;line-height:1.72;font-weight:600;letter-spacing:.2px}
+.qcard.right{border-color:rgba(52,211,153,.55);box-shadow:0 0 0 1px rgba(52,211,153,.25),0 16px 40px rgba(52,211,153,.12)}
+.qcard.wrong{border-color:rgba(251,113,133,.55);box-shadow:0 0 0 1px rgba(251,113,133,.25),0 16px 40px rgba(251,113,133,.10);animation:shake .38s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;gap:11px;align-items:flex-start;text-align:left;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.21);border-radius:14px;padding:13px 14px;color:#f4f7ff;font-size:14.5px;line-height:1.55;font-family:inherit;transition:.15s;width:100%}
+.opt:active{transform:scale(.99);background:rgba(255,255,255,.1)}
+.opt .k{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#e3ebff}
+.opt.correct{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.6)}
+.opt.correct .k{background:var(--ok);color:#062b1e}
+.opt.picked-wrong{background:rgba(251,113,133,.15);border-color:rgba(251,113,133,.6)}
+.opt.picked-wrong .k{background:var(--no);color:#3a0713}
+.opt.dim{opacity:.6}
+.opt.on{border-color:rgba(140,170,255,.95);background:rgba(79,141,253,.20);box-shadow:0 0 0 1px rgba(79,141,253,.35)}
+.opt.on .k{background:#4f8dfd;color:#04122e}
+.fm{margin-top:11px;padding:11px 12px;border-radius:12px;background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.32);color:#ffe7ab;font-size:13px;line-height:1.7}
+.fm b{color:#ffd166}
+.fm .fm-t{display:inline-block;margin-right:8px;padding:1px 7px;border-radius:6px;background:rgba(251,191,36,.22);color:#ffd166;font-size:11px;font-weight:800;letter-spacing:.5px}
+.tfwrap{display:flex;gap:10px}
+.tfwrap .opt{justify-content:center;align-items:center;font-size:16px;font-weight:700;padding:20px 10px}
+
+.feedback{border-radius:16px;padding:14px;margin-top:14px;font-size:13.5px;line-height:1.68;animation:fade .25s}
+.feedback.ok{background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.38)}
+.feedback.bad{background:rgba(251,113,133,.10);border:1px solid rgba(251,113,133,.38)}
+.feedback b{display:block;margin-bottom:5px;font-size:14px}
+.feedback .k{color:#cfe0ff}
+
+.float{position:fixed;pointer-events:none;font-weight:900;font-size:18px;animation:fly .9s ease-out forwards;z-index:60;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+@keyframes fly{0%{opacity:0;transform:translateY(6px) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translateY(-52px) scale(1.15)}}
+.combo{position:fixed;left:50%;top:16%;transform:translateX(-50%);font-size:15px;font-weight:900;color:var(--gold);opacity:0;z-index:59;letter-spacing:1px}
+.combo.show{animation:combo .8s ease}
+@keyframes combo{0%{opacity:0;transform:translateX(-50%) scale(.6)}30%{opacity:1;transform:translateX(-50%) scale(1.15)}100%{opacity:0;transform:translateX(-50%) scale(1) translateY(-24px)}}
+
+/* ---------- 闪卡 / 关键词 / 计算 ---------- */
+.flash{background:linear-gradient(160deg,rgba(79,141,253,.14),rgba(167,139,250,.10));border:1px dashed rgba(140,170,255,.45);border-radius:18px;padding:20px 16px;text-align:center}
+.flash.open{border-style:solid;text-align:left}
+.flash-hint{color:#9fb6e8;font-size:13px;letter-spacing:.5px;line-height:1.7}
+.flash-hint b{display:block;color:var(--gold);font-size:14px;margin-bottom:4px}
+.flash-body .def{font-size:14.5px;line-height:1.8;color:#eaf0ff}
+.flash-body .keys{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.flash-body .keys span{font-size:12px;color:#bfe3ff;background:rgba(79,141,253,.18);border:1px solid rgba(79,141,253,.35);border-radius:8px;padding:4px 8px}
+.flash-body .note{font-size:12.5px;color:var(--dim);line-height:1.7}
+.chips{display:grid;grid-template-columns:1fr;gap:8px}
+.chip{text-align:left;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.21);border-radius:12px;padding:12px 13px;color:#f4f7ff;font-size:14px;line-height:1.55;font-family:inherit;transition:.15s}
+.chip:active{transform:scale(.99)}
+.chip.on{border-color:rgba(140,170,255,.9);background:rgba(79,141,253,.20);box-shadow:0 0 0 1px rgba(79,141,253,.35)}
+.chip.correct{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.6)}
+.chip.miss{border-color:rgba(251,191,36,.75);background:rgba(251,191,36,.12)}
+.chip.picked-wrong{background:rgba(251,113,133,.15);border-color:rgba(251,113,133,.6)}
+.chips-tip{font-size:11.5px;color:var(--dim);margin:10px 2px 12px;letter-spacing:.3px}
+.numwrap{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.24);border-radius:14px;padding:6px 14px;margin-bottom:12px;box-shadow:0 0 0 1px rgba(91,149,255,.10) inset}
+.numwrap input{flex:1;background:transparent;border:none;outline:none;-webkit-appearance:none;appearance:none;color:#fff;font-size:22px;font-weight:800;font-family:inherit;padding:11px 0;letter-spacing:1px;caret-color:#8fb6ff}
+.numwrap input::placeholder{font-size:14px;font-weight:400;color:#93a6c8;letter-spacing:0}
+.numwrap .unit{color:var(--dim);font-size:14px}
+.steps{margin:6px 0 0;padding-left:18px;color:#cfe0ff;font-size:12.8px;line-height:1.85}
+.steps li{margin-bottom:3px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .16em;line-height:1.12}
+.frac .fr-num{padding:0 .34em .08em;border-bottom:1px solid currentColor}
+.frac .fr-den{padding:.08em .34em 0}
+.frac sup{font-size:.72em}
+
+/* ---------- 解析配图 ---------- */
+.fig{margin:10px 0 12px;padding:8px 6px 4px;background:rgba(8,14,28,.55);border:1px solid rgba(120,150,220,.22);border-radius:14px}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption{font-size:11.5px;color:#9fb0d0;line-height:1.6;padding:4px 6px 2px;letter-spacing:.2px}
+
+
+/* ---------- 配对 / 排序 / 看图题干 ---------- */
+.matchwrap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mcol{display:flex;flex-direction:column;gap:8px}
+.mitem{text-align:left;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:12px;padding:11px 10px;color:var(--txt);font-size:12.5px;line-height:1.5;font-family:inherit;transition:.15s;width:100%;min-height:56px;display:flex;align-items:center}
+.mitem:active{transform:scale(.985)}
+.mitem.on{border-color:rgba(140,170,255,.95);background:rgba(79,141,253,.22);box-shadow:0 0 0 1px rgba(79,141,253,.35)}
+.mitem.correct{border-color:rgba(52,211,153,.62);background:rgba(52,211,153,.16);color:#d6f5e8}
+.mitem.done{pointer-events:none;opacity:.92}
+.mitem.bad{border-color:rgba(251,113,133,.75);background:rgba(251,113,133,.18)}
+.orderwrap{display:flex;flex-direction:column;gap:8px}
+.oitem{display:flex;gap:10px;align-items:flex-start;text-align:left;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:13px;padding:12px 13px;color:var(--txt);font-size:13.5px;line-height:1.55;font-family:inherit;transition:.15s;width:100%}
+.oitem .n{width:21px;height:21px;flex:0 0 21px;border-radius:7px;background:rgba(255,255,255,.1);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#c8d6f5}
+.oitem.done{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.58)}
+.oitem.done .n{background:var(--ok);color:#062b1e}
+.oitem.bad{border-color:rgba(251,113,133,.75);background:rgba(251,113,133,.16)}
+.qcard .fig{margin-top:12px}
+
+/* ---------- 结算 ---------- */
+.result{text-align:center;padding:22px 0 8px}
+.result .big{font-size:52px;font-weight:900;letter-spacing:1px;line-height:1;background:linear-gradient(135deg,#fbbf24,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent}
+.result .sub{color:var(--dim);font-size:12.5px;margin-top:8px;letter-spacing:.6px}
+.result .stars{font-size:26px;letter-spacing:6px;margin:14px 0 4px;color:#33405f}
+.result .stars .on{color:var(--gold);text-shadow:0 0 18px rgba(251,191,36,.6)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}
+.kv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kv b{display:block;font-size:18px;font-weight:800}
+.kv i{font-style:normal;font-size:11px;color:var(--dim)}
+
+.wrongitem{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:9px;font-size:13px;line-height:1.65}
+.wrongitem .q{font-weight:700;margin-bottom:6px}
+.wrongitem .a{color:var(--ok);margin-bottom:4px}
+.wrongitem .e{color:var(--dim);font-size:12.5px}
+.empty{text-align:center;color:var(--dim);font-size:13px;padding:40px 0}
+/* ---------- 重点清单 ---------- */
+.kp-head{display:flex;align-items:baseline;justify-content:space-between;margin:2px 0 12px}
+.kp-head b{font-size:16.5px}
+.kp-head .cnt{color:var(--gold);font-weight:800;font-size:13.5px}
+.kp-tpl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+.kp-tpl summary{cursor:pointer;font-weight:800;font-size:13.5px;color:#dbe7ff;list-style:none}
+.kp-tpl summary::before{content:'▸ ';color:var(--accent)}
+.kp-tpl[open] summary::before{content:'▾ '}
+.kp-tpl .body{margin-top:10px;font-size:12.8px;line-height:1.8;color:#cfe0ff}
+.kp-tpl .body b{color:#ffd166}
+.kp-list{display:flex;flex-direction:column;gap:8px}
+.kp-item{display:flex;gap:11px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:13px;padding:12px 13px;color:#f4f7ff;font-size:13.5px;line-height:1.55;font-family:inherit;transition:.15s;width:100%;text-align:left}
+.kp-item:active{transform:scale(.99)}
+.kp-item .box{width:22px;height:22px;flex:0 0 22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+.kp-item.on{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.5)}
+.kp-item.on .box{background:var(--ok);border-color:var(--ok);color:#062b1e}
+.kp-item.on .kp-text{opacity:.62}
+.kp-item .no{width:22px;flex:0 0 22px;text-align:center;font-weight:800;color:#8fa3cf;font-size:12.5px}
+.kp-item .main{flex:1;min-width:0}
+.kp-tag{display:inline-block;font-size:10px;letter-spacing:.4px;padding:2px 7px;border-radius:99px;margin-right:7px;vertical-align:1px}
+.t-must{color:#bcd4ff;background:rgba(79,141,253,.18);border:1px solid rgba(79,141,253,.35)}
+.t-anal{color:#d6c6ff;background:rgba(167,139,250,.18);border:1px solid rgba(167,139,250,.35)}
+.t-calc{color:#ffe7ab;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.38)}
+.t-draw{color:#9fe8e0;background:rgba(45,212,191,.16);border:1px solid rgba(45,212,191,.38)}
+.t-pass{color:#9fb0d0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.kp-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:2px 2px 12px;font-size:11px;color:var(--dim)}
+.kp-legend span{display:flex;align-items:center;gap:5px}
+.drill-n{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}
+.drill-n button{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;color:#c8d6f5;font-size:11.5px;padding:6px 10px;font-family:inherit}
+.drill-n button.on{background:rgba(79,141,253,.22);border-color:rgba(79,141,253,.6);color:#fff}
+
+
+
+.opt{align-items:center}
+.opt-txt{flex:1;min-width:0}
+.spk{flex:0 0 30px;height:30px;border-radius:9px;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;cursor:pointer}
+.spk:active{background:rgba(79,141,253,.32)}
+.mute-btn{flex:0 0 36px;height:36px;border:1px solid var(--line);background:var(--card);border-radius:11px;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#eaf0ff}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 首页 -->
+  <section id="s-home" class="screen active">
+    <div class="brand">
+      <h1>大学英语 A(I) · <span>闯关刷题</span></h1>
+      <p id="home-sub">词汇 · 短语 · 写作句型</p>
+    </div>
+
+    <div class="statbar">
+      <div class="stat"><b id="h-xp">0</b><i>总经验</i></div>
+      <div class="stat"><b id="h-acc">—</b><i>正确率</i></div>
+      <div class="stat"><b id="h-streak">0</b><i>最高连击</i></div>
+    </div>
+
+    <div class="sec-title"><span>冲刺入口</span><span>不扣命</span></div>
+    <div class="drill-n" id="drill-n"></div>
+    <div class="drill" id="drillbox"></div>
+    <button class="btn ghost" style="margin:2px 0 10px" onclick="showWrong()">📕 我的错题本（<span id="h-wrong">0</span>）</button>
+    <button class="btn ghost" style="margin-bottom:14px" onclick="openBackup()">📦 导出 / 导入进度码</button>
+
+    <div class="sec-title"><span>关卡地图</span><span id="h-progress">0 / 7</span></div>
+    <div id="levels"></div>
+
+    <div class="sec-title"><span>其他</span></div>
+    <button class="btn ghost" style="margin-bottom:10px" onclick="openChecklist()">📌 写作句型打卡（<span id="kp-cnt">0</span>）</button>
+    <button class="btn ghost" style="margin-bottom:10px" onclick="openRecog()">📖 识别词备查表</button>
+    <button class="btn ghost small" onclick="resetAll()">重置全部进度</button>
+  </section>
+
+  <!-- 答题 -->
+  <section id="s-play" class="screen">
+    <div class="hud">
+      <div class="back" onclick="quit()">←</div>
+      <div class="meta">
+        <b id="p-title">第 1 关</b>
+        <small id="p-sub">0 / 0</small>
+      </div>
+      <div class="hp" id="p-hp">❤❤❤</div>
+      <button class="mute-btn" id="mute-btn" onclick="toggleMute()" title="朗读开关">🔊</button>
+      <div class="timer" id="p-timer" style="display:none">60</div>
+    </div>
+    <div class="bar"><i id="p-bar"></i></div>
+
+    <div class="qcard" id="p-card">
+      <span class="tag" id="p-tag">单选题</span>
+      <div class="qtext" id="p-q">题目</div>
+    </div>
+
+    <div id="p-opts" class="opts"></div>
+    <div id="p-fb"></div>
+    <button class="btn ghost small" id="p-skip" style="display:none;margin-top:10px" onclick="skipQuestion()">跳过本题 →</button>
+  </section>
+
+  <!-- 结算 -->
+  <section id="s-result" class="screen">
+    <div class="result">
+      <div class="big" id="r-score">0</div>
+      <div class="sub" id="r-desc">本关得分</div>
+      <div class="stars" id="r-stars">★★★</div>
+    </div>
+    <div class="grid2">
+      <div class="kv"><b id="r-acc">0%</b><i>正确率</i></div>
+      <div class="kv"><b id="r-combo">0</b><i>最高连击</i></div>
+      <div class="kv"><b id="r-right">0</b><i>答对</i></div>
+      <div class="kv"><b id="r-wrong">0</b><i>答错</i></div>
+    </div>
+    <div id="r-tip" class="feedback" style="display:none"></div>
+    <div id="r-mock" class="feedback" style="display:none;margin-top:10px"></div>
+    <button class="btn" id="r-next" onclick="nextAction()">继续</button>
+    <button class="btn ghost" style="margin-top:9px" onclick="go('home')">返回首页</button>
+    <button class="btn ghost" style="margin-top:9px" onclick="showWrong()">看错题解析</button>
+  </section>
+
+  <!-- 错题本 -->
+  <section id="s-wrong" class="screen">
+    <div class="hud">
+      <div class="back" onclick="go('home')">←</div>
+      <div class="meta"><b>错题本</b><small>答错过的题会自动收进来</small></div>
+    </div>
+    <div id="wronglist"></div>
+    <button class="btn" style="margin-top:12px" onclick="retryWrong()">重新挑战错题</button>
+    <button class="btn ghost small" style="margin-top:9px" onclick="clearWrong()">清空错题本</button>
+  </section>
+
+  <!-- 写作打卡 -->
+  <section id="s-checklist" class="screen">
+    <div class="hud">
+      <div class="back" onclick="go('home')">←</div>
+      <div class="meta"><b>写作句型打卡</b><small>点开条目打卡，进度自动保存到本机</small></div>
+    </div>
+    <div class="kp-head"><b>五话题通用高分句型</b><span class="cnt" id="kp-cnt2"></span></div>
+    <div class="kp-list" id="kp-list"></div>
+  </section>
+
+  <!-- 识别词备查 -->
+  <section id="s-recog" class="screen">
+    <div class="hud">
+      <div class="back" onclick="go('home')">←</div>
+      <div class="meta"><b>识别词备查表</b><small>六级/超纲词，阅读能认出意思即可</small></div>
+    </div>
+    <div class="kp-list" id="recog-list"></div>
+  </section>
+
+</div>
+
+<script>
+const DATA = {"VOCAB": [{"u": 1, "w": "triumph", "ph": "/ˈtraɪəmf/", "pos": "n.", "cn": "胜利；成功；成就", "tip": "triumph over 战胜"}, {"u": 1, "w": "pledge", "ph": "/pledʒ/", "pos": "vt./n.", "cn": "发誓；保证；许诺；誓言", "tip": "pledge to do sth. 承诺做某事"}, {"u": 1, "w": "pose", "ph": "/pəʊz/", "pos": "vi./vt.", "cn": "摆姿势；造成（困难或危险）", "tip": "pose a threat/challenge 造成威胁/挑战"}, {"u": 1, "w": "routine", "ph": "/ruːˈtiːn/", "pos": "n./a.", "cn": "常规；惯例；例行的", "tip": "daily routine 日常惯例"}, {"u": 1, "w": "attain", "ph": "/əˈteɪn/", "pos": "vt.", "cn": "获得；达到；赢得", "tip": "attain one's goal 达到目标"}, {"u": 1, "w": "foundation", "ph": "/faʊnˈdeɪʃn/", "pos": "n.", "cn": "基础", "tip": "lay a solid foundation 打下坚实基础"}, {"u": 1, "w": "resource", "ph": "/rɪˈsɔːs/", "pos": "n.", "cn": "资源；自然资源", "tip": "natural/human resources"}, {"u": 1, "w": "faculty", "ph": "/ˈfækəlti/", "pos": "n.", "cn": "全体教员；官能；天赋", "tip": "—"}, {"u": 1, "w": "facility", "ph": "/fəˈsɪləti/", "pos": "n.", "cn": "设施；设备", "tip": "sports/teaching facilities"}, {"u": 1, "w": "explore", "ph": "/ɪkˈsplɔː/", "pos": "vt./v.", "cn": "探讨；勘探；考察", "tip": "explore a topic 探讨主题"}, {"u": 1, "w": "fascinating", "ph": "/ˈfæsɪneɪtɪŋ/", "pos": "a.", "cn": "极有吸引力的；迷人的", "tip": "—"}, {"u": 1, "w": "passion", "ph": "/ˈpæʃn/", "pos": "n.", "cn": "热爱；强烈情感；激情", "tip": "a passion for 热爱…"}, {"u": 1, "w": "unique", "ph": "/juˈniːk/", "pos": "a.", "cn": "特别的；极不寻常的；极好的", "tip": "—"}, {"u": 1, "w": "enthusiasm", "ph": "/ɪnˈθjuːziæzəm/", "pos": "n.", "cn": "热情；热心；热爱", "tip": "enthusiasm for 对…的热情"}, {"u": 1, "w": "reap", "ph": "/riːp/", "pos": "vt./v.", "cn": "收获；获得；收割", "tip": "reap the benefits 收获益处"}, {"u": 1, "w": "benefit", "ph": "/ˈbenɪfɪt/", "pos": "n./v.", "cn": "好处；益处；使受益", "tip": "benefit from 从…中受益"}, {"u": 1, "w": "opportunity", "ph": "/ˌɒpəˈtjuːnəti/", "pos": "n.", "cn": "机会；时机", "tip": "have an opportunity to do"}, {"u": 1, "w": "overwhelm", "ph": "/ˌəʊvəˈwelm/", "pos": "vt.", "cn": "使无法对付；压垮", "tip": "be overwhelmed by 被…压垮"}, {"u": 1, "w": "available", "ph": "/əˈveɪləbəl/", "pos": "a.", "cn": "可获得的；可利用的；现成的", "tip": "be available for 可供…使用"}, {"u": 1, "w": "assume", "ph": "/əˈsjuːm/", "pos": "vt.", "cn": "假定；假设；认为", "tip": "—"}, {"u": 1, "w": "emerge", "ph": "/ɪˈmɜːdʒ/", "pos": "vi.", "cn": "出现；露出；为…所公认", "tip": "emerge from 从…中出现"}, {"u": 1, "w": "draft", "ph": "/drɑːft/", "pos": "n./vt.", "cn": "草稿；草案；起草", "tip": "—"}, {"u": 1, "w": "architect", "ph": "/ˈɑːkɪtekt/", "pos": "n.", "cn": "建筑师；设计师；缔造者", "tip": "—"}, {"u": 1, "w": "giant", "ph": "/ˈdʒaɪənt/", "pos": "a.", "cn": "巨大的；特大的", "tip": "—"}, {"u": 1, "w": "virtually", "ph": "/ˈvɜːtʃuəli/", "pos": "ad.", "cn": "实际上；几乎；差不多", "tip": "—"}, {"u": 1, "w": "enrich", "ph": "/ɪnˈrɪtʃ/", "pos": "vt.", "cn": "使丰富；使充实；强化", "tip": "enrich one's life 丰富生活"}, {"u": 1, "w": "glow", "ph": "/ɡləʊ/", "pos": "n./vi.", "cn": "柔光；发出柔光", "tip": "—"}, {"u": 1, "w": "yield", "ph": "/jiːld/", "pos": "vt./vi.", "cn": "得出；出产；产生；让步", "tip": "yield results 产生结果"}, {"u": 1, "w": "abundant", "ph": "/əˈbʌndənt/", "pos": "a.", "cn": "大量的；丰富的；充裕的", "tip": "abundant in 富于…"}, {"u": 1, "w": "responsibility", "ph": "/rɪˌspɒnsəˈbɪləti/", "pos": "n.", "cn": "责任；义务；职责", "tip": "take responsibility for 对…负责"}, {"u": 1, "w": "inherit", "ph": "/ɪnˈherɪt/", "pos": "vt./v.", "cn": "沿袭；秉承；继承", "tip": "—"}, {"u": 1, "w": "transmit", "ph": "/trænzˈmɪt/", "pos": "vt.", "cn": "传送；传递；传播", "tip": "transmit a message 传递信息"}, {"u": 1, "w": "acquire", "ph": "/əˈkwaɪə/", "pos": "vt.", "cn": "获得；学到（知识、技能）", "tip": "acquire knowledge/skills"}, {"u": 2, "w": "await", "ph": "/əˈweɪt/", "pos": "vt.", "cn": "等待；等候", "tip": "await sth. 等待某事"}, {"u": 2, "w": "efficiency", "ph": "/ɪˈfɪʃənsi/", "pos": "n.", "cn": "效率；效能", "tip": "improve efficiency 提高效率"}, {"u": 2, "w": "embarrassment", "ph": "/ɪmˈbærəsmənt/", "pos": "n.", "cn": "尴尬；难堪；窘迫", "tip": "—"}, {"u": 2, "w": "tube", "ph": "/tjuːb/", "pos": "n.", "cn": "管状容器；管子", "tip": "a tube of toothpaste 一管牙膏"}, {"u": 2, "w": "paste", "ph": "/peɪst/", "pos": "n./vt.", "cn": "糊状物；膏；粘贴", "tip": "—"}, {"u": 2, "w": "polish", "ph": "/ˈpɒlɪʃ/", "pos": "n./vt.", "cn": "上光剂；擦亮；润色", "tip": "polish an essay 润色文章"}, {"u": 2, "w": "dump", "ph": "/dʌmp/", "pos": "vt.", "cn": "倒空；丢弃；扔掉", "tip": "—"}, {"u": 2, "w": "pants", "ph": "/pænts/", "pos": "n.", "cn": "长裤；裤子", "tip": "—"}, {"u": 2, "w": "fiction", "ph": "/ˈfɪkʃn/", "pos": "n.", "cn": "小说；虚构的事", "tip": "works of fiction 小说作品"}, {"u": 2, "w": "stuff", "ph": "/stʌf/", "pos": "vt./n.", "cn": "填；塞；物品；所有物", "tip": "stuff…into… 把…塞进…"}, {"u": 2, "w": "sack", "ph": "/sæk/", "pos": "n.", "cn": "大口袋；粗布袋；麻袋", "tip": "—"}, {"u": 2, "w": "stack", "ph": "/stæk/", "pos": "v./n.", "cn": "摞起；一叠；一摞", "tip": "a stack of 一摞…"}, {"u": 2, "w": "plague", "ph": "/pleɪɡ/", "pos": "n.", "cn": "瘟疫；疫病；灾害", "tip": "—"}, {"u": 2, "w": "clumsy", "ph": "/ˈklʌmzi/", "pos": "a.", "cn": "笨重的；笨拙的；不灵活的", "tip": "—"}, {"u": 2, "w": "charity", "ph": "/ˈtʃærəti/", "pos": "n.", "cn": "慈善事业；慈善机构", "tip": "charity organization 慈善机构"}, {"u": 2, "w": "band", "ph": "/bænd/", "pos": "n.", "cn": "圈；箍；带；乐队", "tip": "a band of 一队"}, {"u": 2, "w": "curl", "ph": "/kɜːl/", "pos": "v.", "cn": "卷；（使）弯曲", "tip": "—"}, {"u": 2, "w": "strain", "ph": "/streɪn/", "pos": "vi./vt.", "cn": "拉紧；拉伤；扭伤", "tip": "strain a muscle 拉伤肌肉"}, {"u": 2, "w": "haul", "ph": "/hɔːl/", "pos": "vt.", "cn": "拖；拉", "tip": "—"}, {"u": 2, "w": "donation", "ph": "/dəʊˈneɪʃn/", "pos": "n.", "cn": "捐赠物；捐助；捐款", "tip": "make a donation 捐款"}, {"u": 2, "w": "curb", "ph": "/kɜːb/", "pos": "n./vt.", "cn": "路缘；控制；抑制", "tip": "curb pollution 控制污染"}, {"u": 2, "w": "sore", "ph": "/sɔː/", "pos": "a.", "cn": "疼痛的；酸痛的", "tip": "—"}, {"u": 2, "w": "toss", "ph": "/tɒs/", "pos": "vt.", "cn": "扔；掷；抛", "tip": "toss sth. aside 抛到一边"}, {"u": 2, "w": "craft", "ph": "/krɑːft/", "pos": "n.", "cn": "工艺；手艺", "tip": "—"}, {"u": 2, "w": "clip", "ph": "/klɪp/", "pos": "vt.", "cn": "剪下；夹住；扣住", "tip": "clip…out of… 从…剪下"}, {"u": 2, "w": "bug", "ph": "/bʌɡ/", "pos": "n.", "cn": "迷；热衷者；小虫子", "tip": "—"}, {"u": 2, "w": "token", "ph": "/ˈtəʊkən/", "pos": "n.", "cn": "象征；标志", "tip": "a token of …的象征"}, {"u": 3, "w": "tend", "ph": "/tend/", "pos": "v.", "cn": "照料；照顾；倾向于；往往会", "tip": "tend to do 往往会做"}, {"u": 3, "w": "nurture", "ph": "/ˈnɜːtʃə/", "pos": "vt./n.", "cn": "养育；培育；培养", "tip": "—"}, {"u": 3, "w": "deserve", "ph": "/dɪˈzɜːv/", "pos": "vt.", "cn": "应得；应受到（奖赏或惩罚）", "tip": "—"}, {"u": 3, "w": "vigor", "ph": "/ˈvɪɡə/", "pos": "n.", "cn": "精力；力量；活力", "tip": "—"}, {"u": 3, "w": "breed", "ph": "/briːd/", "pos": "vt./vi./n.", "cn": "培植；育种；繁殖；品种", "tip": "—"}, {"u": 3, "w": "skeptical", "ph": "/ˈskeptɪkəl/", "pos": "a.", "cn": "持怀疑态度的；不相信的", "tip": "be skeptical of/about 怀疑"}, {"u": 3, "w": "hybrid", "ph": "/ˈhaɪbrɪd/", "pos": "a./n.", "cn": "杂交的；杂交体；混合体", "tip": "—"}, {"u": 3, "w": "transform", "ph": "/trænsˈfɔːm/", "pos": "vt.", "cn": "使改观；使变形；使转化", "tip": "transform into 转变成"}, {"u": 3, "w": "deficiency", "ph": "/dɪˈfɪʃnsi/", "pos": "n.", "cn": "不足；缺乏；缺点", "tip": "—"}, {"u": 3, "w": "peer", "ph": "/pɪə/", "pos": "n./vi.", "cn": "同龄人；同辈；仔细看", "tip": "peer pressure 同辈压力"}, {"u": 3, "w": "humble", "ph": "/ˈhʌmbl/", "pos": "a.", "cn": "谦逊的；谦虚的；地位低下的", "tip": "—"}, {"u": 3, "w": "fame", "ph": "/feɪm/", "pos": "n.", "cn": "名声；声望；名誉", "tip": "—"}, {"u": 3, "w": "focus", "ph": "/ˈfəʊkəs/", "pos": "v./n.", "cn": "聚焦；集中；焦点；重点", "tip": "focus on 专注于"}, {"u": 3, "w": "eradicate", "ph": "/ɪˈrædɪkeɪt/", "pos": "vt.", "cn": "根除；消灭", "tip": "—"}, {"u": 3, "w": "poverty", "ph": "/ˈpɒvəti/", "pos": "n.", "cn": "贫穷；贫困", "tip": "—"}, {"u": 3, "w": "priority", "ph": "/praɪˈɒrəti/", "pos": "n.", "cn": "优先考虑的事；重点；优先权", "tip": "give priority to 优先考虑"}, {"u": 3, "w": "trait", "ph": "/treɪt/", "pos": "n.", "cn": "特征；特点", "tip": "—"}, {"u": 3, "w": "genetic", "ph": "/dʒəˈnetɪk/", "pos": "a.", "cn": "基因的；遗传学的", "tip": "—"}, {"u": 3, "w": "staple", "ph": "/ˈsteɪpl/", "pos": "n./a.", "cn": "主食；基本食物；主要的", "tip": "—"}, {"u": 3, "w": "miracle", "ph": "/ˈmɪrəkl/", "pos": "n.", "cn": "奇迹；不可思议的事", "tip": "—"}, {"u": 3, "w": "commercial", "ph": "/kəˈmɜːʃəl/", "pos": "a./n.", "cn": "商业的；商务的；商业广告", "tip": "—"}, {"u": 3, "w": "soar", "ph": "/sɔː/", "pos": "vi.", "cn": "猛增；剧增；高飞；翱翔", "tip": "—"}, {"u": 3, "w": "tolerant", "ph": "/ˈtɒlərənt/", "pos": "a.", "cn": "容忍的；宽容的", "tip": "be tolerant of 宽容"}, {"u": 3, "w": "hectare", "ph": "/ˈhekteə/", "pos": "n.", "cn": "公顷（1 万平方米）", "tip": "—"}, {"u": 4, "w": "access", "ph": "/ˈækses/", "pos": "n./vt.", "cn": "享用权；机会；获取", "tip": "have access to 可获得"}, {"u": 4, "w": "sake", "ph": "/seɪk/", "pos": "n.", "cn": "缘故；为了…起见", "tip": "for the sake of 为了…"}, {"u": 4, "w": "startle", "ph": "/ˈstɑːtl/", "pos": "vt.", "cn": "使吃惊；吓一跳", "tip": "—"}, {"u": 4, "w": "addict", "ph": "/əˈdɪkt/", "pos": "vt./n.", "cn": "使沉溺；着迷的人", "tip": "be addicted to 沉溺于"}, {"u": 4, "w": "addiction", "ph": "/əˈdɪkʃn/", "pos": "n.", "cn": "入迷；嗜好", "tip": "—"}, {"u": 4, "w": "academic", "ph": "/ˌækəˈdemɪk/", "pos": "a.", "cn": "学术的；学院教育有关的", "tip": "academic performance 学业成绩"}, {"u": 4, "w": "decline", "ph": "/dɪˈklaɪn/", "pos": "vi./vt./n.", "cn": "衰退；下降；谢绝", "tip": "—"}, {"u": 4, "w": "dramatic", "ph": "/drəˈmætɪk/", "pos": "a.", "cn": "巨大而突然的；急剧的；激动人心的", "tip": "—"}, {"u": 4, "w": "responsible", "ph": "/rɪˈspɒnsəbl/", "pos": "a.", "cn": "有责任心的；可靠的；应负责的", "tip": "be responsible for 对…负责"}, {"u": 4, "w": "impact", "ph": "/ˈɪmpækt/", "pos": "n./vt.", "cn": "作用；影响", "tip": "have an impact on 对…有影响"}, {"u": 4, "w": "absorption", "ph": "/əbˈzɔːpʃn/", "pos": "n.", "cn": "全神贯注；吸收", "tip": "—"}, {"u": 4, "w": "generate", "ph": "/ˈdʒenəreɪt/", "pos": "vt.", "cn": "产生；创造", "tip": "—"}, {"u": 4, "w": "depression", "ph": "/dɪˈpreʃn/", "pos": "n.", "cn": "抑郁症；沮丧；消沉", "tip": "—"}, {"u": 4, "w": "considerable", "ph": "/kənˈsɪdərəbl/", "pos": "a.", "cn": "相当大的；重要的", "tip": "—"}, {"u": 4, "w": "essential", "ph": "/ɪˈsenʃl/", "pos": "a.", "cn": "必不可少的；本质的；基本的", "tip": "—"}, {"u": 4, "w": "significant", "ph": "/sɪɡˈnɪfɪkənt/", "pos": "a.", "cn": "重要的；意义重大的；显著的", "tip": "—"}, {"u": 4, "w": "contribute", "ph": "/kənˈtrɪbjuːt/", "pos": "vi.", "cn": "促成；造成；贡献", "tip": "contribute to 促成；贡献"}, {"u": 4, "w": "apparent", "ph": "/əˈpærənt/", "pos": "a.", "cn": "显而易见的；明白的", "tip": "—"}, {"u": 4, "w": "symptom", "ph": "/ˈsɪmptəm/", "pos": "n.", "cn": "症状；征兆", "tip": "—"}, {"u": 4, "w": "numerous", "ph": "/ˈnjuːmərəs/", "pos": "a.", "cn": "许多的；很多的", "tip": "—"}, {"u": 4, "w": "trend", "ph": "/trend/", "pos": "n.", "cn": "趋势；趋向；动向", "tip": "—"}, {"u": 4, "w": "attribute", "ph": "/əˈtrɪbjuːt/", "pos": "vt.", "cn": "把…归因于", "tip": "attribute sth. to 把…归因于"}, {"u": 4, "w": "encounter", "ph": "/ɪnˈkaʊntə/", "pos": "n./vt.", "cn": "相遇；邂逅；遭遇", "tip": "—"}, {"u": 4, "w": "contact", "ph": "/ˈkɒntækt/", "pos": "n./vt.", "cn": "联系；联络；交往", "tip": "stay in touch/contact 保持联系"}, {"u": 5, "w": "eternal", "ph": "/ɪˈtɜːnl/", "pos": "a.", "cn": "永远的；永恒的；无休止的", "tip": "—"}, {"u": 5, "w": "ceremony", "ph": "/ˈserəməni/", "pos": "n.", "cn": "典礼；仪式；礼节", "tip": "—"}, {"u": 5, "w": "award", "ph": "/əˈwɔːd/", "pos": "vt./n.", "cn": "授予；给予；奖；奖赏", "tip": "—"}, {"u": 5, "w": "applause", "ph": "/əˈplɔːz/", "pos": "n.", "cn": "鼓掌；喝彩", "tip": "—"}, {"u": 5, "w": "prompt", "ph": "/prɒmpt/", "pos": "vt./a.", "cn": "促使；导致；激起；迅速的", "tip": "prompt sb. to do 促使某人做"}, {"u": 5, "w": "dedication", "ph": "/ˌdedɪˈkeɪʃn/", "pos": "n.", "cn": "奉献；全身心投入", "tip": "—"}, {"u": 5, "w": "conscientious", "ph": "/ˌkɒnʃiˈenʃəs/", "pos": "a.", "cn": "勤勉认真的；细心负责的", "tip": "—"}, {"u": 5, "w": "derive", "ph": "/dɪˈraɪv/", "pos": "v./vt.", "cn": "源自；取得；得到", "tip": "derive from 源自"}, {"u": 5, "w": "integrate", "ph": "/ˈɪntɪɡreɪt/", "pos": "v.", "cn": "融入；成为一体；合并", "tip": "integrate into 融入"}, {"u": 5, "w": "cease", "ph": "/siːs/", "pos": "v.", "cn": "停止；终止；结束", "tip": "—"}, {"u": 5, "w": "initiative", "ph": "/ɪˈnɪʃətɪv/", "pos": "n.", "cn": "主动权；自主决断力；主动性", "tip": "take the initiative 采取主动"}, {"u": 5, "w": "harsh", "ph": "/hɑːʃ/", "pos": "a.", "cn": "恶劣的；艰苦的；严厉的", "tip": "—"}, {"u": 5, "w": "trail", "ph": "/treɪl/", "pos": "n.", "cn": "小路；小径；痕迹", "tip": "—"}, {"u": 5, "w": "finance", "ph": "/ˈfaɪnæns/", "pos": "n./vt.", "cn": "财政；金融；提供资金", "tip": "—"}, {"u": 5, "w": "crucial", "ph": "/ˈkruːʃl/", "pos": "a.", "cn": "至关重要的；关键的；决定性的", "tip": "be crucial to 对…至关重要"}], "PHRASE": [{"u": 1, "en": "remind sb. of sb./sth.", "cn": "使…想起；使想起（相似的人或事）"}, {"u": 1, "en": "get by (on/with)", "cn": "过活；过得去；勉强应付"}, {"u": 1, "en": "make the most of sth.", "cn": "充分利用；最大限度地从…获益"}, {"u": 1, "en": "reap the benefits", "cn": "收获益处"}, {"u": 1, "en": "in advance", "cn": "预先；提前"}, {"u": 1, "en": "stand a chance (of doing sth.)", "cn": "有可能成功；有机会获得"}, {"u": 1, "en": "over time", "cn": "逐渐地；慢慢地"}, {"u": 1, "en": "all at once", "cn": "同时；一下子；突然"}, {"u": 1, "en": "take pleasure/delight in (doing) sth.", "cn": "以（做）…为乐"}, {"u": 1, "en": "open the door to sth.", "cn": "给…以机会；敞开方便之门"}, {"u": 2, "en": "free of/from", "cn": "无…的；摆脱了…的"}, {"u": 2, "en": "catch oneself doing sth.", "cn": "突然意识到自己在做…"}, {"u": 2, "en": "throw sth. away", "cn": "扔掉；丢弃"}, {"u": 2, "en": "deal with sth.", "cn": "处理；应付"}, {"u": 2, "en": "at a time", "cn": "每组；每次；一次"}, {"u": 2, "en": "after all", "cn": "终究；最终还是；毕竟"}, {"u": 2, "en": "reverse oneself (AmE)", "cn": "（争论中）改变主意（或立场）"}, {"u": 2, "en": "straighten up", "cn": "把…弄整洁；直起身"}, {"u": 2, "en": "keep sth. back", "cn": "抑制、控制（情感）；隐瞒"}, {"u": 2, "en": "with open arms", "cn": "热烈地；欣然"}, {"u": 3, "en": "lie down", "cn": "躺下"}, {"u": 3, "en": "speak for itself/themselves", "cn": "不言而喻；不辩自明"}, {"u": 3, "en": "as well as sb./sth.", "cn": "除…之外，还"}, {"u": 3, "en": "name sb./sth. after sb./sth.", "cn": "以…的名字给…取名"}, {"u": 3, "en": "devote oneself to", "cn": "献身于；专心致力于"}, {"u": 3, "en": "lift sb. out of sth.", "cn": "改善（某人处境）"}, {"u": 3, "en": "at first", "cn": "起初；起先"}, {"u": 3, "en": "work on sth.", "cn": "从事；致力于"}, {"u": 3, "en": "turn one's attention to sth./sb.", "cn": "开始关注"}, {"u": 3, "en": "keep on doing sth.", "cn": "继续，不停（做…）"}, {"u": 3, "en": "talk of", "cn": "说到；谈及"}, {"u": 4, "en": "fly into a rage/temper", "cn": "勃然大怒"}, {"u": 4, "en": "devote one's time/money/attention to sth.", "cn": "为…付出时间/金钱/注意力"}, {"u": 4, "en": "end up", "cn": "最终处于；到头来"}, {"u": 4, "en": "be headed/heading for sth.", "cn": "很可能遭受（不幸）；会招致"}, {"u": 4, "en": "be in danger of (doing) sth.", "cn": "面临（坏事发生的）可能性；危险"}, {"u": 4, "en": "no doubt", "cn": "无疑；很可能"}, {"u": 4, "en": "thanks to sb./sth.", "cn": "归功于；多亏"}, {"u": 4, "en": "go along", "cn": "进行；进展"}, {"u": 4, "en": "in particular", "cn": "尤其；特别"}, {"u": 4, "en": "interfere with sth.", "cn": "妨碍；阻止"}, {"u": 4, "en": "cut sb. off (from)", "cn": "使隔绝；使分离"}, {"u": 4, "en": "in turn", "cn": "因此；所以；轮流地；依次地"}, {"u": 4, "en": "as for", "cn": "关于；至于"}, {"u": 5, "en": "in the spotlight", "cn": "备受关注的；为公众瞩目的"}, {"u": 5, "en": "think of sb./sth.", "cn": "想起；回忆起；想出（主意、名字等）"}, {"u": 5, "en": "break through (sth.)", "cn": "冲破；突破（某物）"}, {"u": 5, "en": "note sth. down", "cn": "记下"}, {"u": 5, "en": "put sth. aside", "cn": "把…搁在一边；撇开"}], "SENT": [{"u": 1, "en": "College life offers us a unique chance to build our foundation for the future.", "cn": "大学生活为我们提供独一无二的机会，为未来打下基础。"}, {"u": 1, "en": "It is vital for freshmen to make good use of college resources and various facilities.", "cn": "对大一新生而言，充分利用大学资源与各类设施至关重要。"}, {"u": 1, "en": "We should pursue our passion and make full use of campus resources to attain our goals.", "cn": "我们应当追求心中热爱，充分利用校园资源，实现目标。"}, {"u": 1, "en": "If we fail to value this unique period, we can hardly attain self-improvement.", "cn": "如果我们不珍惜这段独一无二的时光，就很难实现自我提升。"}, {"u": 1, "en": "Cherish this unique experience, pursue your passion, and lay a firm foundation for tomorrow.", "cn": "珍惜这份经历，追求热爱，为明天筑牢根基。"}, {"u": 2, "en": "There is no denying that mutual understanding serves as the foundation of a harmonious family.", "cn": "不可否认，相互理解是和谐家庭的基础。"}, {"u": 2, "en": "As young people leave home for work or further study, the generation gap tends to widen.", "cn": "当年轻人离家工作或求学，代沟往往日益扩大。"}, {"u": 2, "en": "It is high time that both sides took the initiative to bridge the gap.", "cn": "双方现在是时候主动采取行动，弥合彼此隔阂了。"}, {"u": 2, "en": "Only through mutual understanding can a family remain long-lasting happiness.", "cn": "唯有相互理解，家庭才能获得长久幸福。"}, {"u": 3, "en": "It is widely acknowledged that heroes play an important role in every society.", "cn": "人们普遍认为，英雄在每个社会中都扮演着重要角色。"}, {"u": 3, "en": "In my view, they exert a profound influence on young people by inspiring dreams, shaping values and guiding behavior.", "cn": "在我看来，他们通过激发梦想、塑造价值观和引导行为，对年轻人产生深远影响。"}, {"u": 3, "en": "First and foremost, contemporary heroes inspire young people to pursue their dreams.", "cn": "首先，当代英雄激励年轻人追求梦想。"}, {"u": 3, "en": "Moreover, contemporary heroes shape young people's values.", "cn": "其次，当代英雄塑造年轻人的价值观。"}, {"u": 3, "en": "Finally, heroes guide young people's daily behavior.", "cn": "最后，英雄引导年轻人的日常行为。"}, {"u": 3, "en": "To sum up, contemporary heroes have a far-reaching influence on young people.", "cn": "总之，当代英雄对年轻人有着深远影响。"}, {"u": 4, "en": "Nowadays, social media has become an indispensable part of college students' daily life.", "cn": "如今，社交媒体已成为大学生日常生活中不可或缺的一部分。"}, {"u": 4, "en": "From my perspective, social media is a double-edged sword, and college students should learn to use it wisely.", "cn": "在我看来，社交媒体是一把双刃剑，大学生应学会明智使用。"}, {"u": 4, "en": "To begin with, social media brings convenience to college students in many ways.", "cn": "首先，社交媒体在很多方面给大学生带来便利。"}, {"u": 4, "en": "However, social media also has negative effects on college students.", "cn": "然而，社交媒体也对大学生有消极影响。"}, {"u": 4, "en": "Therefore, we should use it wisely, limit screen time, and focus more on real-life interactions.", "cn": "因此，我们应明智使用，限制屏幕时间，更多关注现实交流。"}, {"u": 5, "en": "Nowadays, friendship plays an increasingly important role in college students' campus life.", "cn": "如今，友谊在大学生校园生活中扮演越来越重要的角色。"}, {"u": 5, "en": "A true friendship, in my view, is one of the most valuable treasures a college student can possess.", "cn": "在我看来，真正的友谊是大学生所能拥有的最宝贵财富之一。"}, {"u": 5, "en": "First, true friendship offers essential emotional support when students face pressure.", "cn": "首先，真正的友谊在学生面临压力时提供重要情感支持。"}, {"u": 5, "en": "Furthermore, good friends motivate each other to grow and improve together.", "cn": "此外，好朋友互相激励，共同成长进步。"}, {"u": 5, "en": "Only in this way can we maintain a lasting and rewarding friendship.", "cn": "只有这样，我们才能维系一段持久而富有意义的友谊。"}], "RECOG": [{"w": "comprehensive", "cn": "全面的；综合的；详尽的"}, {"w": "community", "cn": "社区；群体；团体"}, {"w": "pursue", "cn": "追求；致力于；追赶"}, {"w": "sculpture", "cn": "雕刻艺术；雕塑艺术"}, {"w": "draftsman", "cn": "制图员；拟稿人"}, {"w": "owl", "cn": "猫头鹰"}, {"w": "outweigh", "cn": "比…更重要；更有价值"}, {"w": "inheritor", "cn": "后继者；继承人"}, {"w": "prosperous", "cn": "富裕的；繁荣的；兴旺的"}, {"w": "clutter", "cn": "杂乱的东西"}, {"w": "toothpaste", "cn": "牙膏"}, {"w": "mismatched", "cn": "不配对的"}, {"w": "closet", "cn": "壁橱"}, {"w": "comic", "cn": "连环漫画册；滑稽的"}, {"w": "historical", "cn": "历史的；基于史实的"}, {"w": "curler", "cn": "卷发夹"}, {"w": "ridiculous", "cn": "荒唐的；可笑的"}, {"w": "strip", "cn": "剥去；除去"}, {"w": "emotional", "cn": "情绪的；情感的"}, {"w": "reverse", "cn": "推翻；相反；颠倒的"}, {"w": "plump", "cn": "圆鼓鼓的；丰满的"}, {"w": "crossbreed", "cn": "使杂交"}, {"w": "domesticated", "cn": "人工驯养的"}, {"w": "offspring", "cn": "后代；崽兽；幼苗"}, {"w": "asteroid", "cn": "小行星"}, {"w": "spotlight", "cn": "公众瞩目；聚光灯"}, {"w": "adulation", "cn": "过分赞扬；恭维"}, {"w": "graft", "cn": "嫁接"}, {"w": "pumpkin", "cn": "南瓜"}, {"w": "genetics", "cn": "遗传学"}, {"w": "sterile", "cn": "不育的；贫瘠的"}, {"w": "hybridize", "cn": "（使）杂交"}, {"w": "nutritious", "cn": "有营养的"}, {"w": "chrysanthemum", "cn": "菊花"}, {"w": "mourn", "cn": "悼念；哀悼"}, {"w": "mourner", "cn": "吊唁者"}, {"w": "commemorate", "cn": "纪念"}, {"w": "psychiatric", "cn": "精神病学的"}, {"w": "enlist", "cn": "谋求帮助；参军"}, {"w": "hike", "cn": "徒步旅行；远足"}, {"w": "brand-new", "cn": "全新的；崭新的"}, {"w": "given", "cn": "考虑到；鉴于"}, {"w": "responsibly", "cn": "可靠地"}, {"w": "compromise", "cn": "危及；损害；妥协"}, {"w": "psychological", "cn": "心理的；心理学的"}, {"w": "considerably", "cn": "相当大地；非常"}, {"w": "approximately", "cn": "大致；近似"}, {"w": "predictable", "cn": "可预料的"}, {"w": "predictably", "cn": "预料中地"}, {"w": "preliminary", "cn": "初步的；预备的"}, {"w": "post", "cn": "公布；发帖"}, {"w": "comparison", "cn": "比较"}, {"w": "interfere", "cn": "介入；干涉；干预"}, {"w": "withdrawal", "cn": "退出；撤走；收回"}, {"w": "novelty", "cn": "新颖；新奇性"}, {"w": "survive", "cn": "幸存；活下来"}, {"w": "disastrous", "cn": "灾难性的；极其糟糕的"}, {"w": "obsessive", "cn": "着迷的；沉迷的"}, {"w": "ardent", "cn": "热烈的；热情的"}, {"w": "exhaust", "cn": "使精疲力竭；耗尽"}, {"w": "exhausting", "cn": "使人精疲力竭的"}, {"w": "undermine", "cn": "逐渐削弱；损害"}, {"w": "compulsive", "cn": "难以抑制的"}, {"w": "extent", "cn": "程度；限度；范围"}, {"w": "honorary", "cn": "荣誉的；名誉的"}, {"w": "laureate", "cn": "奖项获得者"}, {"w": "salute", "cn": "致敬；表示敬意"}, {"w": "podium", "cn": "讲台；表演台"}, {"w": "blockade", "cn": "封锁"}, {"w": "revolutionary", "cn": "革命的；突破性的"}, {"w": "relevant", "cn": "相关的；切题的"}, {"w": "reform", "cn": "改革；改进；改造"}, {"w": "predecessor", "cn": "前身；前任；前辈"}, {"w": "conscientiously", "cn": "勤勉认真地"}, {"w": "enable", "cn": "使可能；使发生"}, {"w": "manure", "cn": "粪肥"}, {"w": "hoe", "cn": "锄头"}, {"w": "squat", "cn": "蹲；蹲坐"}, {"w": "pad", "cn": "填充软物"}, {"w": "padded", "cn": "有衬垫的"}, {"w": "gnaw", "cn": "啃；咬"}, {"w": "pickle", "cn": "腌菜；泡菜"}, {"w": "affectionate", "cn": "表示爱的；温柔亲切的"}, {"w": "affectionately", "cn": "充满深情地"}, {"w": "premier", "cn": "总理；首相；最好的"}, {"w": "cordial", "cn": "热情友好的"}, {"w": "cordially", "cn": "热情友好地"}, {"w": "blaze", "cn": "开路；带头；燃烧"}, {"w": "journalism", "cn": "新闻业"}, {"w": "withdraw", "cn": "退出；不再给予；停止提供"}, {"w": "economic", "cn": "经济（上）的"}, {"w": "hesitation", "cn": "犹豫；踌躇"}, {"w": "grass roots", "cn": "基层民众；草根阶层"}], "CHECKLIST": [{"tag": "★开头", "text": "引出话题：Nowadays, ... plays an increasingly important role in ..."}, {"tag": "★开头", "text": "引出话题：Nowadays, ... has become an indispensable part of ..."}, {"tag": "★开头", "text": "亮明观点：From my perspective, ... / In my view, ..."}, {"tag": "◆主体", "text": "分论点过渡：First and foremost, ... Moreover, ... Finally, ..."}, {"tag": "◆主体", "text": "举例论证：For example, ... / For instance, ..."}, {"tag": "◆主体", "text": "递进衔接：Furthermore, good friends motivate each other to ..."}, {"tag": "◆主体", "text": "转折提出消极面：However, ... may also ..."}, {"tag": "◆结尾", "text": "总结观点：To sum up, ... / In conclusion, ..."}, {"tag": "◆结尾", "text": "发出呼吁：It is high time that we did sth.（虚拟语气）"}, {"tag": "◆结尾", "text": "倒装升华：Only in this way can we ..."}, {"tag": "◆结尾", "text": "提出建议：Therefore, we should ..."}, {"tag": "◆背诵", "text": "U3 填空词：dedication 奉献 · honesty 诚实 · responsibility 社会责任 · pop stars 明星 · make real contributions to 做出真正贡献"}, {"tag": "◆背诵", "text": "U3 行为句：study harder 努力学习 · help others more willingly 乐于助人 · take an active part in volunteer work 积极参与志愿活动 · better citizens 更好的公民"}], "UNITS": [{"id": 1, "name": "Unit 1", "desc": "善用大学生活"}, {"id": 2, "name": "Unit 2", "desc": "亲子相互理解"}, {"id": 3, "name": "Unit 3", "desc": "当代英雄"}, {"id": 4, "name": "Unit 4", "desc": "社交媒体"}, {"id": 5, "name": "Unit 5", "desc": "真挚友谊"}]};
+
+/* ================= 题库生成 ================= */
+const KEY = 'eng_a_i_quiz_v1';
+const TAGS = {en2zh:'英 → 中', zh2en:'中 → 英', ph:'短语释义', term:'写作范文句 · 闪卡'};
+const CHOICE = ['en2zh','zh2en','ph'];
+
+function shuffle(a){
+  a = a.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function pickDistractors(pool, n, avoid){
+  const cand = shuffle(pool.filter(x=>x.w!==avoid && x.cn!==undefined));
+  const out = [];
+  for(const x of cand){ if(out.length>=n) break; out.push(x); }
+  return out;
+}
+
+function buildQuestions(){
+  const Q = [];
+  const byU = {};
+  DATA.VOCAB.forEach(v=>{ (byU[v.u]=byU[v.u]||[]).push(v); });
+
+  DATA.VOCAB.forEach(v=>{
+    const same = byU[v.u] || [];
+    const all  = DATA.VOCAB;
+    // 英→中
+    let d1 = pickDistractors(same, 3, v.w);
+    if(d1.length<3) d1 = d1.concat(pickDistractors(all.filter(x=>!same.includes(x)), 3-d1.length, v.w));
+    Q.push({id:'e2z-'+v.w, t:'en2zh', lv:v.u, q:v.w, ph:v.ph, pos:v.pos,
+      o:[v.cn, ...d1.map(x=>x.cn)], a:0, e: v.tip && v.tip!=='—' ? v.tip : (v.ph+' '+v.pos)});
+    // 中→英
+    let d2 = pickDistractors(same, 3, v.w);
+    if(d2.length<3) d2 = d2.concat(pickDistractors(all.filter(x=>!same.includes(x)), 3-d2.length, v.w));
+    Q.push({id:'z2e-'+v.w, t:'zh2en', lv:v.u, q:v.cn,
+      o:[v.w, ...d2.map(x=>x.w)], a:0, e: v.ph+' '+v.pos+(v.tip&&v.tip!=='—'?'｜'+v.tip:'')});
+  });
+
+  DATA.PHRASE.forEach(p=>{
+    const all = DATA.PHRASE.filter(x=>x.en!==p.en);
+    const d = shuffle(all).slice(0,3);
+    Q.push({id:'ph-'+p.en, t:'ph', lv:6, q:p.en,
+      o:[p.cn, ...d.map(x=>x.cn)], a:0, e:'Unit '+p.u});
+  });
+
+  DATA.SENT.forEach(s=>{
+    Q.push({id:'sent-'+s.en.slice(0,14), t:'term', lv:7, q:s.en, a:s.cn, keys:[], e:'Unit '+s.u});
+  });
+
+  return Q;
+}
+const ALL = buildQuestions();
+
+/* ================= 关卡 ================= */
+const LEVELS = [
+  {id:1, name:'Unit 1', desc:'善用大学生活 · 词汇'},
+  {id:2, name:'Unit 2', desc:'亲子相互理解 · 词汇'},
+  {id:3, name:'Unit 3', desc:'当代英雄 · 词汇'},
+  {id:4, name:'Unit 4', desc:'社交媒体 · 词汇'},
+  {id:5, name:'Unit 5', desc:'真挚友谊 · 词汇'},
+  {id:6, name:'短语专项', desc:'五单元必背短语'},
+  {id:7, name:'写作范文句', desc:'五话题参考句 · 闪卡默背'},
+];
+
+/* ================= 存档 ================= */
+let SAVE = (function(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null') || {}; }catch(e){ return {}; } })();
+SAVE = Object.assign({unlocked:1, best:{}, wrong:[], xp:0, maxCombo:0, right:0, total:0, checklist:{}, drillN:12, mute:false}, SAVE);
+if(SAVE.unlocked>LEVELS.length) SAVE.unlocked=LEVELS.length;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(SAVE)); }catch(e){} }
+
+/* ================= 音效 ================= */
+let AC=null, muted=false;
+function beep(freq, dur, type){
+  if(muted) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(.06,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime+dur);
+  }catch(e){}
+}
+
+/* ================= 语音朗读（浏览器 Web Speech） ================= */
+let voiceEn=null, voiceZh=null;
+function loadVoices(){
+  if(!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  voiceEn = vs.find(v=>/en[-_]US/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang));
+  voiceZh = vs.find(v=>/zh[-_]CN/i.test(v.lang)) || vs.find(v=>/^zh/i.test(v.lang));
+}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function hasCjk(s){ return /[一-龥]/.test(s); }
+function speak(text, forceLang){
+  if(!('speechSynthesis' in window) || SAVE.mute || !text) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const lang = forceLang || (hasCjk(text) ? 'zh-CN' : 'en-US');
+    u.lang = lang;
+    u.rate = lang==='en-US' ? 0.85 : 1;
+    const v = lang==='en-US' ? voiceEn : voiceZh;
+    if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){ if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} } }
+function toggleMute(){
+  SAVE.mute = !SAVE.mute; save();
+  if(SAVE.mute) stopSpeak();
+  renderMuteBtn(); beep(SAVE.mute?300:660,.1,'sine');
+}
+function renderMuteBtn(){
+  const b=$('mute-btn'); if(!b) return;
+  b.textContent = SAVE.mute ? '🔇' : '🔊';
+  b.style.opacity = SAVE.mute ? '.5' : '1';
+}
+
+/* ================= 状态 ================= */
+let G = {mode:null, lv:null, queue:[], idx:0, hp:3, score:0, combo:0, maxCombo:0, right:0, wrong:0, wrongList:[], timeLeft:60, timer:null, locked:false, drillType:'all'};
+const $ = id => document.getElementById(id);
+
+function go(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('s-'+name).classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+  if(name==='home') renderHome();
+}
+
+/* ================= 首页 ================= */
+function renderHome(){
+  const done = Object.keys(SAVE.best).length;
+  $('h-xp').textContent = SAVE.xp;
+  $('h-acc').textContent = SAVE.total ? Math.round(SAVE.right/SAVE.total*100)+'%' : '—';
+  $('h-streak').textContent = SAVE.maxCombo;
+  $('h-wrong').textContent = SAVE.wrong.length;
+  $('h-progress').textContent = Math.min(done,LEVELS.length)+' / '+LEVELS.length;
+  const bp=document.querySelector('.brand p'); if(bp) bp.textContent = ALL.length+' 道题　｜　'+LEVELS.length+' 个关卡　｜　答错掉血，连击加分';
+
+  $('levels').innerHTML = LEVELS.map(L=>{
+    const unlocked = L.id <= SAVE.unlocked;
+    const st = SAVE.best['L'+L.id] || 0;
+    const stars = st>=2.7?3:(st>=1.5?2:(st>0?1:0));
+    const starHTML = [0,1,2].map(i=>`<span class="${i<stars?'on':''}">★</span>`).join('');
+    return `<div class="level ${unlocked?'':'locked'} ${stars?'done':''}" onclick="${unlocked?`startLevel(${L.id})`:'lockedTip()'}">
+      <div class="no">${stars?'✓':L.id}</div>
+      <div class="info"><b>${L.name}</b><small>${L.desc}</small></div>
+      <div class="stars">${starHTML}</div>
+      <div class="go">${unlocked?'›':'🔒'}</div>
+    </div>`;
+  }).join('');
+  renderDrill();
+}
+function lockedTip(){ beep(180,.15,'square'); }
+
+/* ================= 专项 ================= */
+const DRILL=[['vocab','词汇选择'],['ph','短语释义'],['sent','写作范文句'],['all','混合']];
+const DRILL_N=[8,12,15,20,0];
+function curDrillN(){ return (SAVE.drillN==null?12:SAVE.drillN); }
+function drillLabel(v){ return v===0?'全部':v+' 题'; }
+function renderDrill(){
+  const n=curDrillN();
+  const nb=$('drill-n');
+  if(nb) nb.innerHTML=DRILL_N.map(v=>`<button class="${v===n?'on':''}" onclick="setDrillN(${v})">${drillLabel(v)}</button>`).join('');
+  const box=$('drillbox'); if(!box) return;
+  const cnt = t => t==='all' ? ALL.length :
+    t==='vocab' ? ALL.filter(q=>CHOICE.includes(q.t)&&q.t!=='ph').length :
+    t==='ph' ? ALL.filter(q=>q.t==='ph').length :
+    ALL.filter(q=>q.t==='term').length;
+  box.innerHTML = DRILL.map(([t,n])=>`<button onclick="startDrill('${t}')">${n}<br>${cnt(t)} 题</button>`).join('');
+}
+function setDrillN(v){ SAVE.drillN=v; save(); renderDrill(); beep(520,.08,'sine'); }
+
+function poolOf(t){
+  if(t==='vocab') return ALL.filter(q=>CHOICE.includes(q.t)&&q.t!=='ph');
+  if(t==='ph') return ALL.filter(q=>q.t==='ph');
+  if(t==='sent') return ALL.filter(q=>q.t==='term');
+  return ALL.slice();
+}
+
+/* ================= 开始 ================= */
+function startLevel(lv){
+  let q = ALL.filter(x=>x.lv===lv);
+  q = shuffle(q).slice(0, Math.min(12, q.length));
+  G = {mode:'level', lv:lv, maxHp:5, revived:false, queue:buildQueue(q), idx:0, hp:5, score:0, combo:0, maxCombo:0, right:0, wrong:0, wrongList:[], timeLeft:60, timer:null, locked:false, drillType:'all'};
+  $('p-timer').style.display='none';
+  $('p-hp').style.display='flex';
+  $('p-title').textContent = LEVELS[lv-1].name;
+  go('play'); renderQ();
+}
+
+function startDrill(t){
+  const pool = poolOf(t);
+  if(!pool.length) return;
+  const n=curDrillN();
+  const pick=shuffle(pool).slice(0, n===0?pool.length:n);
+  G = {mode:'drill', drillType:t, lv:null, maxHp:0, revived:true, queue:buildQueue(pick), idx:0, hp:0, score:0, combo:0, maxCombo:0, right:0, wrong:0, wrongList:[], timeLeft:0, timer:null, locked:false};
+  $('p-timer').style.display='none';
+  $('p-hp').style.display='none';
+  $('p-title').textContent = '专项练习 · ' + (DRILL.find(d=>d[0]===t)||[0,'混合'])[1];
+  go('play'); renderQ();
+}
+
+/* ================= 渲染题目 ================= */
+function renderQ(){
+  const q = G.queue[G.idx];
+  if(!q){ finish(false); return; }
+  G.locked = false;
+  const card = $('p-card');
+  card.innerHTML = '';
+  card.className = 'qcard';
+  card.insertAdjacentHTML('beforeend','<span class="tag" id="p-tag"></span><div class="qtext" id="p-q"></div>');
+  $('p-tag').textContent = TAGS[q.t] || '题目';
+  $('p-q').textContent = q.q;
+  if(q.ph) $('p-q').insertAdjacentHTML('beforeend', ` <small style="color:#9fb0d0">${q.ph} ${q.pos||''}</small>`);
+  $('p-fb').innerHTML = '';
+
+  const total = G.queue.length;
+  $('p-sub').textContent = (G.idx+1)+' / '+total+'　得分 '+G.score;
+  $('p-bar').style.width = (G.idx/total*100)+'%';
+  renderHp();
+  $('p-skip').style.display = 'flex';
+
+  const wrap = $('p-opts');
+  wrap.innerHTML = '';
+  wrap.className = 'opts';
+
+  if(CHOICE.includes(q.t)){
+    wrap.innerHTML = q.o.map((opt,i)=>`<button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span class="opt-txt">${opt}</span><span class="spk" data-spk="${i}" title="朗读">🔊</span></button>`).join('');
+    wrap.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(parseInt(b.dataset.i,10), b));
+    wrap.querySelectorAll('.spk').forEach(s=>s.onclick=e=>{
+      e.stopPropagation();
+      const opt = q.o[parseInt(s.dataset.spk,10)];
+      speak(opt, hasCjk(opt)?'zh-CN':'en-US');
+    });
+  }else if(q.t==='term'){
+    renderTerm(q);
+  }
+
+  // 翻题自动朗读：英文题读单词/短语/句子，中→英题读中文释义
+  if(q.t==='zh2en') speak(q.q,'zh-CN');
+  else speak(q.q,'en-US');
+  renderMuteBtn();
+}
+
+function renderTerm(q){
+  const wrap = $('p-opts');
+  wrap.className = '';
+  wrap.innerHTML = `
+    <div class="flash" id="flash">
+      <div class="flash-hint" id="flash-hint"><b>先在心里默背</b>这句的中文译文，再点开对照</div>
+      <div class="flash-body" id="flash-body" style="display:none">
+        <div class="def">${q.a}</div>
+        <div class="note">${q.e}</div>
+      </div>
+    </div>
+    <div id="term-btns" class="tfwrap" style="display:none;margin-top:12px">
+      <button class="opt" id="tb-ok"><span class="k">✓</span><span>背出来了</span></button>
+      <button class="opt" id="tb-no"><span class="k">✗</span><span>没背住</span></button>
+    </div>`;
+  $('flash').onclick = ()=>{
+    if(G.locked) return;
+    $('flash').classList.add('open');
+    $('flash-hint').style.display='none';
+    $('flash-body').style.display='block';
+    $('term-btns').style.display='flex';
+  };
+  $('tb-ok').onclick = ()=>{
+    if(G.locked) return; G.locked = true;
+    $('term-btns').style.display = 'none'; $('flash').style.display = 'none';
+    settle(true, q, `<div class="k">${q.a}</div>`);
+  };
+  $('tb-no').onclick = ()=>{
+    if(G.locked) return; G.locked = true;
+    $('term-btns').style.display = 'none'; $('flash').style.display = 'none';
+    settle(false, q, `<div class="k">标准答案：${q.a}</div>`);
+  };
+}
+
+/* ================= 判定 ================= */
+function answer(pick, btn){
+  if(G.locked) return;
+  G.locked = true;
+  const q = G.queue[G.idx];
+  const isRight = pick === q.a;
+  const wrap = $('p-opts');
+
+  if(isRight){ btn.classList.add('correct'); }
+  else{
+    btn.classList.add('picked-wrong');
+    wrap.querySelectorAll('.opt')[q.a].classList.add('correct');
+  }
+  wrap.querySelectorAll('.opt').forEach(b=>{
+    b.onclick = null;
+    if(!b.classList.contains('correct') && !b.classList.contains('picked-wrong')) b.classList.add('dim');
+  });
+
+  const fb = `<div class="k">正确答案：${'ABCD'[q.a]}．${q.o[q.a]}</div><div style="margin-top:6px;color:#cdd9f5">${q.e||''}</div>`;
+  settle(isRight, q, fb);
+}
+
+function settle(isRight, q, fbHTML){
+  const card = $('p-card');
+  if(isRight){
+    G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.right++; G.score += points();
+    SAVE.xp += 10; SAVE.right++; SAVE.total++;
+    SAVE.maxCombo = Math.max(SAVE.maxCombo, G.maxCombo);
+    card.classList.add('right');
+    beep(760,.09); setTimeout(()=>beep(1040,.10),90);
+    floatText('+' + points(), '#34d399');
+    if(G.combo>=3) showCombo(G.combo);
+  }else{
+    G.combo = 0; G.wrong++;
+    if(G.mode!=='drill') G.hp--;
+    SAVE.wrong = Array.from(new Set(SAVE.wrong.concat([q.id])));
+    SAVE.total++;
+    G.wrongList.push(q);
+    card.classList.add('wrong');
+    beep(200,.2,'sawtooth');
+  }
+  save(); renderHp();
+  $('p-sub').textContent = (G.idx+1)+' / '+G.queue.length+'　得分 '+G.score;
+
+  const dead = G.mode==='level' && G.hp<=0;
+  const isLast = G.idx + 1 >= G.queue.length;
+  $('p-skip').style.display = 'none';
+  const box = $('p-fb');
+  box.innerHTML = `<div class="feedback ${isRight?'ok':'bad'}"><b>${isRight?'答对了':'答错了'}</b>${fbHTML}</div>`;
+
+  const reviveAvail = G.mode==='level' && G.hp<=0 && !G.revived;
+  const btn = document.createElement('button');
+  btn.className = 'btn'; btn.style.marginTop = '12px';
+  if(reviveAvail) btn.textContent = '复活继续（本关仅一次）';
+  else btn.textContent = dead ? '生命耗尽，看结果' : (isLast ? '完成本关' : '下一题');
+  btn.onclick = ()=>{
+    if(reviveAvail){ G.revived = true; G.hp = 2; renderHp(); G.idx++; renderQ(); return; }
+    if(dead||isLast) finish(false);
+    else { G.idx++; renderQ(); }
+  };
+  box.appendChild(btn);
+}
+
+function renderHp(){
+  const n = G.maxHp || 5;
+  $('p-hp').innerHTML = [1,2,3,4,5,6].slice(0,n).map(i=>`<span class="${i<=G.hp?'':'dead'}">❤</span>`).join('');
+}
+
+function points(){
+  const mult = Math.min(1 + 0.1*(G.combo-1), 3);
+  return Math.round(100*mult/10)*10;
+}
+function floatText(txt,color){
+  const d = document.createElement('div');
+  d.className='float'; d.textContent=txt; d.style.color=color;
+  d.style.left='50%'; d.style.top='24%'; d.style.transform='translateX(-50%)';
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),900);
+}
+function showCombo(n){
+  let el = document.querySelector('.combo');
+  if(!el){ el=document.createElement('div'); el.className='combo'; document.body.appendChild(el); }
+  el.textContent = '🔥 连击 ×' + n;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
+
+/* ================= 结算 ================= */
+let lastResult = null;
+function finish(timeUp){
+  if(G.timer) clearInterval(G.timer);
+  stopSpeak();
+  const answered = G.right + G.wrong;
+  const acc = answered ? G.right/answered : 0;
+  const stars = G.mode==='level' ? (acc>=0.9?3:(acc>=0.7?2:1)) : 0;
+
+  if(G.mode==='level'){
+    const s = stars;
+    if(s > (SAVE.best['L'+G.lv]||0)) SAVE.best['L'+G.lv] = s;
+    if(G.hp>0 && G.lv===SAVE.unlocked && SAVE.unlocked<LEVELS.length) SAVE.unlocked++;
+    G.passed = G.hp>0;
+  }
+  save();
+
+  $('r-score').textContent = G.score;
+  $('r-desc').textContent = timeUp ? '时间到！' : (G.mode==='level' ? (G.hp>0 ? '本关通过' : '生命耗尽') : '本轮结束');
+  $('r-acc').textContent = Math.round(acc*100)+'%';
+  $('r-combo').textContent = G.maxCombo;
+  $('r-right').textContent = G.right;
+  $('r-wrong').textContent = G.wrong;
+
+  const starBox = $('r-stars');
+  starBox.innerHTML = G.mode==='level'
+    ? [0,1,2].map(i=>`<span class="${i<stars?'on':''}">★</span>`).join('') : '';
+
+  const tip = $('r-tip');
+  if(G.mode==='level' && G.hp<=0){
+    tip.style.display='block'; tip.className='feedback bad';
+    tip.innerHTML = '<b>血量用完了</b>本关不算通过，从第 1 题重来。先回写作打卡和词表看一遍，再回来打。';
+  }else if(G.mode==='level' && stars===3){
+    tip.style.display='block'; tip.className='feedback ok';
+    tip.innerHTML = '<b>满星通过</b>这一关你已经稳了，去下一关。';
+  }else{ tip.style.display='none'; }
+
+  const mockBox=$('r-mock');
+  if(G.wrongList && G.wrongList.length && G.mode!=='level'){
+    const by={}; G.wrongList.forEach(x=>by[x.t]=(by[x.t]||0)+1);
+    const TL={en2zh:'英→中',zh2en:'中→英',ph:'短语',term:'范文句'};
+    const summ=Object.entries(by).map(([t,n])=>`${TL[t]||t} ${n}`).join('、');
+    const stems=G.wrongList.map(x=>`<li>${(x.q||'').replace(/</g,'‹')}</li>`).join('');
+    mockBox.style.display='block'; mockBox.className='feedback bad';
+    mockBox.innerHTML=`<b>本次答错 ${G.wrongList.length} 题</b><div style="margin-top:4px;color:#cdd9f5">题型分布：${summ}</div><ol class="steps" style="margin-top:6px">${stems}</ol>`;
+  }else{ mockBox.style.display='none'; }
+
+  const next = $('r-next');
+  if(G.mode==='level'){
+    if(G.hp>0 && G.lv<LEVELS.length){ next.textContent='进入第 ' + (G.lv+1) + ' 关'; lastResult={act:'next', lv:G.lv+1}; }
+    else if(G.hp>0){ next.textContent='全部通关，再刷一遍'; lastResult={act:'next', lv:G.lv}; }
+    else { next.textContent='重来本关'; lastResult={act:'next', lv:G.lv}; }
+  }else{
+    next.textContent='再来一局'; lastResult={act:'again'};
+  }
+  go('result');
+}
+function skipQuestion(){
+  if(G.locked) return;
+  if(G.idx+1 >= G.queue.length) finish(false);
+  else { G.idx++; renderQ(); }
+}
+function nextAction(){
+  if(!lastResult) return go('home');
+  if(lastResult.act==='next') startLevel(lastResult.lv);
+  else if(G.mode==='drill') startDrill(G.drillType||'all');
+  else retryWrong();
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter') return;
+  if(!$('s-play').classList.contains('active')) return;
+  if(!G.locked) return;
+  const box = $('p-fb');
+  const btns = box.querySelectorAll('button');
+  if(btns.length) { e.preventDefault(); btns[btns.length-1].click(); }
+});
+
+/* ================= 错题本 ================= */
+function answerText(q){
+  if(CHOICE.includes(q.t)) return q.o[q.a];
+  if(q.t==='term') return q.a;
+  return '';
+}
+function showWrong(){
+  const list = ALL.filter(q=>SAVE.wrong.includes(q.id));
+  $('wronglist').innerHTML = list.length ? list.map(q=>{
+    return `<div class="wrongitem">
+      <div class="q">${q.q}${q.ph?' <small style="color:#9fb0d0">'+q.ph+' '+ (q.pos||'')+'</small>':''}</div>
+      <div class="a">答案：${answerText(q)}</div>
+      <div class="e">${q.e||''}</div>
+    </div>`;
+  }).join('') : '<div class="empty">还没有错题，先去闯关吧。</div>';
+  go('wrong');
+}
+function clearWrong(){ SAVE.wrong = []; save(); showWrong(); }
+function resetAll(){
+  if(confirm('确定要清空所有进度吗？')){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); }
+}
+function retryWrong(){
+  const list = ALL.filter(q=>SAVE.wrong.includes(q.id));
+  if(!list.length){ return; }
+  G = {mode:'wrong', lv:null, queue:buildQueue(list), idx:0, hp:5, score:0, combo:0, maxCombo:0, right:0, wrong:0, wrongList:[], timeLeft:60, timer:null, locked:false};
+  $('p-timer').style.display='none'; $('p-hp').style.display='flex';
+  $('p-title').textContent = '📕 错题重练';
+  go('play'); renderQ();
+}
+
+/* ================= 打卡 ================= */
+function openChecklist(){ renderChecklist(); go('checklist'); }
+function renderChecklist(){
+  const done = DATA.CHECKLIST.filter((k,i)=>SAVE.checklist && SAVE.checklist[i]).length;
+  const cnt = $('kp-cnt'); if(cnt) cnt.textContent = done + '/' + DATA.CHECKLIST.length;
+  const cnt2 = $('kp-cnt2'); if(cnt2) cnt2.textContent = '已背 ' + done + ' / ' + DATA.CHECKLIST.length;
+  const list = $('kp-list');
+  list.innerHTML = DATA.CHECKLIST.map((k,i)=>`
+    <button class="kp-item ${(SAVE.checklist&&SAVE.checklist[i])?'on':''}" onclick="toggleKept(${i})">
+      <span class="box">✓</span><span class="main"><span class="kp-tag ${k.tag==='★开头'?'t-must':'t-anal'}">${k.tag}</span><span class="kp-text">${k.text}</span></span>
+    </button>`).join('');
+}
+function toggleKept(i){
+  if(!SAVE.checklist) SAVE.checklist = {};
+  SAVE.checklist[i] = !SAVE.checklist[i];
+  if(!SAVE.checklist[i]) delete SAVE.checklist[i];
+  save(); renderChecklist();
+  beep(SAVE.checklist[i] ? 660 : 300, .1, 'sine');
+}
+
+/* ================= 识别词备查 ================= */
+function openRecog(){
+  $('recog-list').innerHTML = DATA.RECOG.map(r=>`
+    <div class="kp-item"><span class="main"><span class="kp-text">${r.w}</span><span style="color:#9fb0d0;margin-left:8px">${r.cn}</span></span></div>`).join('');
+  go('recog');
+}
+
+/* ================= 备份 ================= */
+function openBackup(){
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(SAVE))));
+  const m=document.createElement('div'); m.className='modal on';
+  m.innerHTML = `<div class="card">
+    <div style="font-weight:800;font-size:15px;margin-bottom:6px">进度码</div>
+    <div style="font-size:12px;color:#9fb0d0;line-height:1.7;margin-bottom:8px">复制下面这段码保存；换设备时整段粘回去，点“导入”，进度、错题本、打卡都会恢复。</div>
+    <textarea id="bk-code">${code}</textarea>
+    <button class="btn" style="margin-top:10px" onclick="doImport()">导入上面这段码</button>
+    <button class="btn ghost small" style="margin-top:8px" onclick="this.closest('.modal').remove()">关闭</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+function doImport(){
+  const v=(document.querySelector('#bk-code')||{}).value||'';
+  try{
+    const obj = JSON.parse(decodeURIComponent(escape(atob(v.trim()))));
+    if(!obj || typeof obj!=='object') throw new Error('bad');
+    SAVE = Object.assign({xp:0,right:0,total:0,maxCombo:0,wrong:[],best:{},unlocked:1,checklist:{}}, obj);
+    try{ localStorage.setItem(KEY, JSON.stringify(SAVE)); }catch(e){}
+    location.reload();
+  }catch(e){ floatText('这段码不对','#fb7185'); }
+}
+
+function quit(){ if(G.timer) clearInterval(G.timer); stopSpeak(); go('home'); }
+
+/* 选项位置随机重排，答案下标同步 */
+function prep(q){
+  if(!CHOICE.includes(q.t)) return q;
+  const n = q.o.length;
+  let order = shuffle(Array.from({length:n},(_,i)=>i));
+  if(order.every((v,i)=>v===i)) order = order.map((_,i)=>order[(i+1)%n]);
+  return { id:q.id, t:q.t, lv:q.lv, q:q.q, e:q.e, ph:q.ph, pos:q.pos,
+    o:order.map(i=>q.o[i]), a:order.indexOf(q.a) };
+}
+function buildQueue(list){ return shuffle(list).map(prep); }
+
+renderHome();
+</script>
+</body>
+</html>
