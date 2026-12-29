@@ -18,7 +18,7 @@ jobs:
       - name: Pull game build (direct CDN)
         run: |
           mkdir -p starblade
-          curl -fL --retry 3 -o starblade/index.html "https://aka.doubaocdn.com/s/V1PvccBBeQ"
+          curl -fL --retry 3 -o starblade/index.html "https://aka.doubaocdn.com/s/K4fI9GKqWp"
           test -s starblade/index.html
           wc -c starblade/index.html
       - name: Commit
@@ -26,5 +26,5 @@ jobs:
           git config user.name "starblade-bot"
           git config user.email "bot@users.noreply.github.com"
           git add starblade/index.html
-          git diff --cached --quiet || git commit -m "feat: 星痕无限成长 + 第六被动槽（v2.5.1）"
+          git diff --cached --quiet || git commit -m "feat: 6 分钟一局 + 经验三阶分层（v2.6）"
           git push
