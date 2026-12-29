@@ -1,0 +1,29 @@
+name: sync-starblade
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - starblade/index.html
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch starblade build
+        run: |
+          mkdir -p starblade
+          curl -fL --retry 3 -o starblade/index.html "https://aka.doubaocdn.com/s/W2hTjviHXz"
+          test -s starblade/index.html
+      - name: Commit
+        run: |
+          git config user.name "starblade-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add starblade/index.html
+          git diff --cached --quiet || git commit -m "feat: add starblade 2.0 game page"
+          git push
