@@ -1998,9 +1998,9 @@ const ANCHORS = [
   { t: 45,  id:'a1', run() { spawnEnemy('elite', { angle: rand(0, TAU), radius: 330 }); toast('<b>0:45</b> · 精英入画', 1500); haptic(25); } },
   { t: 60,  id:'a0', run() { toast('<b>1:00</b> · 副武器槽开启，下次升级可选第二把武器', 2400); sfx(520, 0.25, 'triangle', 0.05, 900); } },
   { t: 120, id:'a2', run() { chestDrop(); } },
-  { t: 173, id:'xp1', run() { toast('经验<b>升阶 · 星芒</b> · 单颗 6 点，掉落更少', 2200); haptic(15); } },
+  { t: 122.4, id:'xp1', run() { toast('经验<b>升阶 · 星芒</b> · 单颗 6 点，掉落更少', 2200); haptic(15); } },
   { t: 210, id:'a3', run() { openAltar(); } },
-  { t: 243, id:'xp2', run() { toast('经验<b>升阶 · 星耀</b> · 单颗 22 点，地上不再堆成一片', 2200); haptic(15); } },
+  { t: 242.4, id:'xp2', run() { toast('经验<b>升阶 · 星耀</b> · 单颗 22 点，地上不再堆成一片', 2200); haptic(15); } },
   { t: 200, id:'a4', run() {
       for (let i = 0; i < 2; i++) spawnEnemy('elite', { angle: rand(0, TAU), radius: 300 });
       toast('<b>3:20</b> · 双精英压境', 1500); haptic([25, 45, 25]);
