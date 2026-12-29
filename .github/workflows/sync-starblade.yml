@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Pull game build (pinned commit, cache-safe)
+      - name: Pull game build (direct CDN)
         run: |
           mkdir -p starblade
-          curl -fL --retry 3 -o starblade/index.html "https://raw.githubusercontent.com/4u6h7/starblade/fcf164b17b5260da03111accfb376e31aacc7452/index.html"
+          curl -fL --retry 3 -o starblade/index.html "https://aka.doubaocdn.com/s/CyALUaD3Bq"
           test -s starblade/index.html
           wc -c starblade/index.html
       - name: Commit
@@ -26,6 +26,5 @@ jobs:
           git config user.name "starblade-bot"
           git config user.email "bot@users.noreply.github.com"
           git add starblade/index.html
-          git diff --cached --quiet || git commit -m "chore: 同步 星刃割草 v2.4.1 文案版"
+          git diff --cached --quiet || git commit -m "feat: 副武器槽 + 冲刺 + 星爆 + 围猎波（v2.5）"
           git push
-# re-trigger: v2.4.1 final build
