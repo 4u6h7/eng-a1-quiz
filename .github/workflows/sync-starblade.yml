@@ -15,11 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch starblade build
+      - name: Pull game build from source repo
         run: |
           mkdir -p starblade
-          curl -fL --retry 3 -o starblade/index.html "https://aka.doubaocdn.com/s/W2hTjviHXz"
+          curl -fL --retry 3 -o starblade/index.html "https://raw.githubusercontent.com/4u6h7/starblade/main/index.html"
           test -s starblade/index.html
+          wc -c starblade/index.html
       - name: Commit
         run: |
           git config user.name "starblade-bot"
