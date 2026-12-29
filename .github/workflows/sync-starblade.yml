@@ -28,3 +28,4 @@ jobs:
           git add starblade/index.html
           git diff --cached --quiet || git commit -m "chore: 同步 星刃割草 v2.4.1 文案版"
           git push
+# re-trigger: v2.4.1 final build
