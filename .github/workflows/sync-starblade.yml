@@ -15,10 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Pull game build from source repo
+      - name: Pull game build from source repo tarball
         run: |
           mkdir -p starblade
-          curl -fL --retry 3 -o starblade/index.html "https://cdn.jsdelivr.net/gh/4u6h7/starblade@main/index.html"
+          curl -fL --retry 3 -o src.tgz "https://codeload.github.com/4u6h7/starblade/tar.gz/refs/heads/main"
+          tar -xzOf src.tgz --wildcards '*/index.html' > starblade/index.html
           test -s starblade/index.html
           wc -c starblade/index.html
       - name: Commit
@@ -26,5 +27,5 @@ jobs:
           git config user.name "starblade-bot"
           git config user.email "bot@users.noreply.github.com"
           git add starblade/index.html
-          git diff --cached --quiet || git commit -m "fix: 星刃割草 v2.1 旋转横屏与摇杆修复"
+          git diff --cached --quiet || git commit -m "fix: 星刃割草 v2.1.1 横屏与摇杆修复"
           git push
