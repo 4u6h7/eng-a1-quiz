@@ -18,7 +18,7 @@ jobs:
       - name: Pull game build (pinned commit, cache-safe)
         run: |
           mkdir -p starblade
-          curl -fL --retry 3 -o starblade/index.html "https://raw.githubusercontent.com/4u6h7/starblade/8066e06cd7e05b050f22a4fc34690f0061cfd915/index.html"
+          curl -fL --retry 3 -o starblade/index.html "https://raw.githubusercontent.com/4u6h7/starblade/24c28d3b17ac6054fb80600f2212bdaba91568fa/index.html"
           test -s starblade/index.html
           wc -c starblade/index.html
       - name: Commit
@@ -26,5 +26,5 @@ jobs:
           git config user.name "starblade-bot"
           git config user.email "bot@users.noreply.github.com"
           git add starblade/index.html
-          git diff --cached --quiet || git commit -m "chore: 同步 星刃割草 v2.3 动态视野与怪群版"
+          git diff --cached --quiet || git commit -m "chore: 同步 星刃割草 v2.4 金币/星核/锚点版"
           git push
