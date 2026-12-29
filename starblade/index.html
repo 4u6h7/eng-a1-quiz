@@ -1056,6 +1056,15 @@ let coreStacks = 0, bonusCoins = 0, dmgLog = [], anchorsDone = {}, altarMode = f
 let weapon2Key = null, weapon2Lv = 0, fireClock2 = 0, projTint = null;
 let dashCd = 0, dashT = 0, dashVx = 0, dashVy = 0;
 let ultCharge = 0, packClock = 0, ultLock = 0;
+/* v2.5.1：星痕 —— 无限微成长，保证 60 级前每次升级都有实感 */
+let marks = { dmg:0, rate:0, spd:0, hp:0 };
+const MARK_KEYS = ['dmg', 'rate', 'spd', 'hp'];
+const MARK_INFO = {
+  dmg:  { name:'星痕·锐', icon:'✦', desc:'伤害 +3%' },
+  rate: { name:'星痕·疾', icon:'⟡', desc:'攻速 +2.5%' },
+  spd:  { name:'星痕·行', icon:'⇢', desc:'移速 +1.5%' },
+  hp:   { name:'星痕·韧', icon:'❖', desc:'最大生命 +8' }
+};
 const DASH_CD = 3.2, DASH_TIME = 0.22, DASH_SPEED = 4.6, ULT_MAX = 100;
 const DMG_SRC = { grunt:'群怪', mini:'分裂体', charger:'冲锋兽', shooter:'射手', shield:'盾卫', elite:'精英', boss:'深渊母体', bullet:'弹幕', unknown:'未知' };
 let state = 'menu', mode = 'standard', diffKey = 'easy', charKey = 'star', weaponKey = 'blade';
@@ -1201,14 +1210,14 @@ function computeStats() {
   const willDmg = 1 + willT * 0.05;
   const willRate = 1 + willT * 0.03;
   const s = {
-    maxHp: Math.round((112 + u.hp * 9 + g('vit') * 16) * c.hp),
-    dmg: (24 + u.atk * 3) * w.dmg * wScale * (1 + g('giant') * 0.04) * c.atk * lvScale * willDmg,
-    rate: 1.90 * (1 + u.spd * 0.05) * (1 + g('hast') * 0.10) * w.rate * c.as * willRate,
+    maxHp: Math.round((112 + u.hp * 9 + g('vit') * 16) * c.hp) + marks.hp * 8,
+    dmg: (24 + u.atk * 3) * w.dmg * wScale * (1 + g('giant') * 0.04) * c.atk * lvScale * willDmg * (1 + marks.dmg * 0.03),
+    rate: 1.90 * (1 + u.spd * 0.05) * (1 + g('hast') * 0.10) * w.rate * c.as * willRate * (1 + marks.rate * 0.025),
     magnet: 108 * (1 + u.mag * 0.10) * (1 + g('magnet') * 0.22),
     armor: Math.min(0.70, u.arm * 0.02 + g('armor') * 0.06 + c.armor),
     crit: 0.05 + g('crit') * 0.08,
     critMult: 1.9 + g('crit') * 0.12,
-    speed: 170 * c.spd * (1 + g('swift') * 0.07),
+    speed: 170 * c.spd * (1 + g('swift') * 0.07 + marks.spd * 0.015),
     range: 1 + g('giant') * 0.10,
     vamp: g('vampire') * 0.7,
     frost: g('frost') * 0.08,
@@ -1239,7 +1248,7 @@ function cardPool() {
     pool.push({ kind:'weapon', key:'weapon', weight: 210 });
   }
   const owned = Object.keys(passLv).filter(k => passLv[k] > 0).length;
-  const slotsFull = owned >= 5;
+  const slotsFull = owned >= (level >= 30 ? 6 : 5);
   const reqKey = evolved ? null : w.evo.req;
   for (const k in PASSIVES) {
     const P = PASSIVES[k];
@@ -1251,10 +1260,13 @@ function cardPool() {
   }
   /* 3:00 起开放第二个武器槽 */
   if (runT >= 120) {
-    if (!weapon2Key) pool.push({ kind:'w2', key:'w2pick', weight: 170 });
+    if (!weapon2Key) pool.push({ kind:'w2', key:'w2pick', weight: 140 });
     else if (weapon2Lv < 5) pool.push({ kind:'w2lv', key:'w2lv', weight: 150 });
   }
-  pool.push({ kind:'coin', key:'coin', weight: 12 });
+  /* 星痕：永远在池里，无限叠加 */
+  const mk = MARK_KEYS.slice().sort(() => Math.random() - 0.5).slice(0, 2);
+  for (const k of mk) pool.push({ kind:'mark', key:k, weight: 78 });
+  pool.push({ kind:'coin', key:'coin', weight: 8 });
   if (player.hp < player.maxHp * 0.72) pool.push({ kind:'heal', key:'heal', weight: 30 });
   return pool;
 }
@@ -1300,6 +1312,10 @@ function cardInfo(desc) {
       body:'副武器伤害与出手节奏提升，不占被动槽。', lv:'Lv.' + weapon2Lv + ' → ' + nl
     };
   }
+  if (desc.kind === 'mark') {
+    const M = MARK_INFO[desc.key], have = marks[desc.key] || 0;
+    return { kind:'mark', key:desc.key, icon:M.icon, title:M.name, body:M.desc + '。可无限叠加，当前 ×' + have + '。', lv:'×' + have + ' → ×' + (have + 1) };
+  }
   if (desc.kind === 'coin') return { kind:'utility', key:'coin', icon:'🪙', title:'星尘兑换', body:'立刻获得 ' + (18 + level * 3) + ' 金币。', lv:'补给' };
   return { kind:'utility', key:'heal', icon:'🌿', title:'生命涌泉', body:'回复最大生命的 35%，并 +8 金币。', lv:'补给' };
 }
@@ -1344,7 +1360,8 @@ function openLevelUp() {
   document.getElementById('lvTools').style.display = '';
   document.getElementById('lvHint').textContent = coarse ? '点卡片选择' : '按 1 / 2 / 3 选择 · R 重抽 · B 放弃';
   document.getElementById('lvTop').textContent = '等级 ' + level + ' · ' + currentWeaponName() + ' Lv.' + weaponLv + (evolved ? '（已进化）' : '')
-    + (weapon2Key ? ' · 副 ' + WEAPONS[weapon2Key].name + ' Lv.' + weapon2Lv : '');
+    + (weapon2Key ? ' · 副 ' + WEAPONS[weapon2Key].name + ' Lv.' + weapon2Lv : '')
+    + ' · 星痕 ×' + (marks.dmg + marks.rate + marks.spd + marks.hp);
   showOverlay(document.getElementById('levelOverlay'), true);
   sfx(660, 0.1, 'triangle', 0.05, 990);
 }
@@ -1431,6 +1448,10 @@ function takeCard(i) {
       addRing(player.x, player.y, [190, 230, 255], 70, 4);
     }
     refreshStats();
+  } else if (c.kind === 'mark') {
+    marks[c.key] = (marks[c.key] || 0) + 1;
+    refreshStats();
+    addText(player.x, player.y - 26, '+' + (MARK_INFO[c.key] ? MARK_INFO[c.key].name : '星痕'), [190, 230, 255], 12);
   } else if (c.kind === 'w2') {
     weapon2Key = c.key; weapon2Lv = 1; fireClock2 = 0.35;
     toast('<b>' + WEAPONS[c.key].name + '</b> 入手 · 副武器开始出手', 1700);
@@ -2924,6 +2945,7 @@ function resetRun() {
   rerolls = 3; banishes = 1; reviveUsed = false;
   fireClock = 0; spawnClock = 0; eliteClock = 14; tideClock = 300; bossClock = 0;
   weapon2Key = null; weapon2Lv = 0; fireClock2 = 0; projTint = null;
+  marks = { dmg:0, rate:0, spd:0, hp:0 };
   dashCd = 0; dashT = 0; dashVx = 0; dashVy = 0; ultCharge = 0; packClock = 0; ultLock = 0;
   bossSpawned = false; tideNo = 0; novaClock = 1.1;
   for (const ov of [ui.menu, ui.endOv, ui.pauseOv, ui.levelOv]) showOverlay(ov, false);
@@ -3219,7 +3241,7 @@ window.__sb = {
       enemies: enemies.length, projs: projs.length, gems: gems.length, combo, maxCombo,
       passives: Object.assign({}, passLv),
       core: coreStacks, bonus: Math.round(bonusCoins), anchors: Object.keys(anchorsDone),
-      w2: weapon2Key, w2lv: weapon2Lv, dashCd: +dashCd.toFixed(2), ult: Math.round(ultCharge), pack: +packClock.toFixed(1),
+      w2: weapon2Key, w2lv: weapon2Lv, marks: Object.assign({}, marks), dashCd: +dashCd.toFixed(2), ult: Math.round(ultCharge), pack: +packClock.toFixed(1),
       zoom: +cam.zoom.toFixed(3), baseZoom: +cam.baseZoom.toFixed(3),
       bossPh: (enemies.find(e => e.type === 'boss') || {}).ph || 0,
       onScreen: enemies.filter(e => Math.abs(e.x - player.x) < VW / cam.zoom / 2 && Math.abs(e.y - player.y) < VH / cam.zoom / 2).length
