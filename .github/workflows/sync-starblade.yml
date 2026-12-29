@@ -15,11 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Pull game build from source repo tarball
+      - name: Pull game build (pinned commit, cache-safe)
         run: |
           mkdir -p starblade
-          curl -fL --retry 3 -o src.tgz "https://codeload.github.com/4u6h7/starblade/tar.gz/refs/heads/main"
-          tar -xzOf src.tgz --wildcards '*/index.html' > starblade/index.html
+          curl -fL --retry 3 -o starblade/index.html "https://raw.githubusercontent.com/4u6h7/starblade/8066e06cd7e05b050f22a4fc34690f0061cfd915/index.html"
           test -s starblade/index.html
           wc -c starblade/index.html
       - name: Commit
@@ -27,5 +26,5 @@ jobs:
           git config user.name "starblade-bot"
           git config user.email "bot@users.noreply.github.com"
           git add starblade/index.html
-          git diff --cached --quiet || git commit -m "chore: 同步 星刃割草 v2.2 分级菜单版"
+          git diff --cached --quiet || git commit -m "chore: 同步 星刃割草 v2.3 动态视野与怪群版"
           git push
