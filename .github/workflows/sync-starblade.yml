@@ -18,7 +18,7 @@ jobs:
       - name: Pull game build (direct CDN)
         run: |
           mkdir -p starblade
-          curl -fL --retry 3 -o starblade/index.html "https://aka.doubaocdn.com/s/tM677oVEVH"
+          curl -fL --retry 3 -o starblade/index.html "https://aka.doubaocdn.com/s/jgZnSs2prB"
           test -s starblade/index.html
           wc -c starblade/index.html
       - name: Commit
@@ -26,5 +26,5 @@ jobs:
           git config user.name "starblade-bot"
           git config user.email "bot@users.noreply.github.com"
           git add starblade/index.html
-          git diff --cached --quiet || git commit -m "fix: 经验升阶提示对齐切阶时点（v2.6.1）"
+          git diff --cached --quiet || git commit -m "feat: 星压过载 + 局内随机事件 + 结算评级（v2.7）"
           git push
