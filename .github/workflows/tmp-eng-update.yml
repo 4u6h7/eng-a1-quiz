@@ -9,18 +9,18 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - name: Download bundle
         run: |
-          mkdir -p build && cd build
-          curl -sL -o u.zip "https://aka.doubaocdn.com/s/WwSlN49IGa"
-          unzip -o u.zip
+          mkdir -p build
+          curl -sL -o build/u.zip "https://aka.doubaocdn.com/s/WwSlN49IGa"
+          cd build && unzip -o u.zip
       - name: Place index
-        run: |
-          cp build/quiz/index.html index.html
+        run: cp build/quiz/index.html index.html
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git commit -m "chore: english site audio fix"
+          git commit -m "chore: english site audio fix" || true
           git push
