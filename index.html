@@ -435,30 +435,81 @@ function beep(freq, dur, type){
   }catch(e){}
 }
 
-/* ================= 语音朗读（浏览器 Web Speech） ================= */
+/* ================= 语音朗读：在线音频为主，Web Speech 兜底 ================= */
 let voiceEn=null, voiceZh=null;
+function pickVoice(vs, re){ return (vs||[]).find(v=>re.test(v.lang||'')) || null; }
 function loadVoices(){
   if(!('speechSynthesis' in window)) return;
-  const vs = speechSynthesis.getVoices();
-  voiceEn = vs.find(v=>/en[-_]US/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang));
-  voiceZh = vs.find(v=>/zh[-_]CN/i.test(v.lang)) || vs.find(v=>/^zh/i.test(v.lang));
+  const vs = speechSynthesis.getVoices() || [];
+  voiceEn = pickVoice(vs, /en[-_]US/i) || pickVoice(vs, /^en/i);
+  voiceZh = pickVoice(vs, /zh[-_]CN/i) || pickVoice(vs, /^zh/i);
 }
-if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+loadVoices();
+if('speechSynthesis' in window){
+  speechSynthesis.onvoiceschanged = loadVoices;
+  // 部分手机 WebView 不触发 onvoiceschanged，轮询兜底补齐语音包
+  let vtries=0;
+  const vt = setInterval(()=>{
+    loadVoices();
+    if((voiceEn||voiceZh) || ++vtries>=10) clearInterval(vt);
+  }, 200);
+  // 移动端常需在首次触摸/点击的手势内激活并恢复语音引擎
+  const unlock=()=>{ try{ speechSynthesis.resume(); }catch(e){} };
+  document.addEventListener('pointerdown', unlock, {passive:true});
+  document.addEventListener('touchstart', unlock, {passive:true});
+}
 function hasCjk(s){ return /[一-龥]/.test(s); }
-function speak(text, forceLang){
-  if(!('speechSynthesis' in window) || SAVE.mute || !text) return;
+
+/* —— Web Speech（本地语音包，中文/离线兜底用） —— */
+let speakTimer=null;
+function speechSay(text, lang){
+  if(!('speechSynthesis' in window) || !text) return;
   try{
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const lang = forceLang || (hasCjk(text) ? 'zh-CN' : 'en-US');
-    u.lang = lang;
-    u.rate = lang==='en-US' ? 0.85 : 1;
-    const v = lang==='en-US' ? voiceEn : voiceZh;
-    if(v) u.voice = v;
-    speechSynthesis.speak(u);
+    if(speakTimer) clearTimeout(speakTimer);
+    // cancel 后立即 speak 在部分安卓/Chrome 会被吞，稍作延时再入队
+    speakTimer = setTimeout(()=>{
+      try{
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang || (hasCjk(text) ? 'zh-CN' : 'en-US');
+        u.rate = u.lang==='en-US' ? 0.85 : 1;
+        u.pitch = 1; u.volume = 1;
+        const v = u.lang==='en-US' ? voiceEn : voiceZh;
+        if(v) u.voice = v;
+        u.onend = ()=>{};
+        u.onerror = ()=>{};
+        speechSynthesis.speak(u);
+      }catch(e){}
+    }, 60);
   }catch(e){}
 }
-function stopSpeak(){ if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} } }
+
+/* —— 在线发音（有道词典音频，英文单词/短语/句子，手机端更稳） —— */
+let enAudio=null;
+function audioPlay(text){
+  try{
+    if(enAudio){ enAudio.pause(); enAudio.currentTime=0; }
+    enAudio = new Audio('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=1');
+    enAudio.onerror = ()=>{ speechSay(text, 'en-US'); }; // 音频加载失败时回退本地语音
+    enAudio.play().catch(()=>{ speechSay(text, 'en-US'); });
+  }catch(e){ speechSay(text, 'en-US'); }
+}
+
+function speak(text, forceLang){
+  if(SAVE.mute || !text) return;
+  const lang = forceLang || (hasCjk(text) ? 'zh-CN' : 'en-US');
+  if(lang==='zh-CN'){
+    speechSay(text, 'zh-CN');
+  }else{
+    audioPlay(text);
+  }
+}
+function stopSpeak(){
+  try{ if(enAudio){ enAudio.pause(); enAudio.currentTime=0; } }catch(e){}
+  if('speechSynthesis' in window){
+    try{ if(speakTimer) clearTimeout(speakTimer); speechSynthesis.cancel(); }catch(e){}
+  }
+}
 function toggleMute(){
   SAVE.mute = !SAVE.mute; save();
   if(SAVE.mute) stopSpeak();
